@@ -106,8 +106,22 @@ class MainActivity : Activity(), SensorEventListener {
         panes.add(actionSlot, px(18))
         val root = panes.build()
 
+        // ---- Access: first, as in every Cerniera app (29 Nov 2026)
+        screen.section("Access", Tier.ACCESS)
+        overlayValue = endValue("")
+        backgroundValue = endValue("")
+        overlayRow = Row(this, "Display over other apps", "Needed to draw the transition", overlayValue) {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+        val backgroundRow = Row(this, "Run in the background", "Stops Android putting it to sleep", backgroundValue) {
+            runCatching {
+                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+            }.onFailure { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+        }
+        screen.add(Card(this).apply { row(overlayRow); row(backgroundRow) })
+
         // ---- Presets: a matched opening and closing in one tap
-        screen.section("Transition")
+        screen.section("Transition", Tier.APP)
         val styles = MotionConfig.Style.entries
         presets = Chips(this, styles.map { it.label }, styles.indexOf(MotionConfig.matchingStyle(this))) { i ->
             MotionConfig.setStyle(this, styles[i])
@@ -120,7 +134,7 @@ class MainActivity : Activity(), SensorEventListener {
         screen.add(presetDetail)
 
         // ---- Opening: its own effect, brightness and speed
-        screen.section("Opening")
+        screen.section("Opening", Tier.APP)
         val openings = MotionConfig.Opening.entries
         openingChips = Chips(this, openings.map { it.label }, openings.indexOf(MotionConfig.opening(this))) { i ->
             MotionConfig.setOpening(this, openings[i]); describe(); showRim(); stage.play(open = true)
@@ -131,7 +145,7 @@ class MainActivity : Activity(), SensorEventListener {
         screen.add(tuningCard(open = true), px(14))
 
         // ---- Closing
-        screen.section("Closing")
+        screen.section("Closing", Tier.APP)
         val closings = MotionConfig.Closing.entries
         closingChips = Chips(this, closings.map { it.label }, closings.indexOf(MotionConfig.closing(this))) { i ->
             MotionConfig.setClosing(this, closings[i]); describe(); showRim(); stage.play(open = false)
@@ -165,26 +179,8 @@ class MainActivity : Activity(), SensorEventListener {
         screen.add(scattoBlock, px(12))
         showScatto(animate = false)
 
-        // ---- Permissions
-        screen.section("Permissions")
-        overlayValue = endValue("")
-        backgroundValue = endValue("")
-        overlayRow = Row(this, "Display over other apps", "Needed to draw the transition", overlayValue) {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-        }
-        val backgroundRow = Row(this, "Run in the background", "Stops Android putting it to sleep", backgroundValue) {
-            runCatching {
-                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
-            }.onFailure { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
-        }
-        screen.add(Card(this).apply { row(overlayRow); row(backgroundRow) })
-
-        // ---- Doctrine, notes, diagnostics
-        screen.section("Doctrine")
-        screen.add(doctrineCard(DOCTRINE_NOTES))
-        screen.add(notesCard("Design notes", "Each transition, and why it moves as it does", DESIGN_NOTES), px(12))
-
-        screen.section("Diagnostics")
+        // ---- Diagnostics (technical), then the doctrine and notes at the foot
+        screen.section("Diagnostics", Tier.TECHNICAL)
         val diag = Fold(this, "Status and event log", "For Claude when something misbehaves")
         diagnostics = text("", 12.5f, Kit.MUTED).apply { typeface = Typeface.MONOSPACE; setTextIsSelectable(true) }
         logText = text("", 12f, Kit.MUTED).apply { typeface = Typeface.MONOSPACE; setTextIsSelectable(true) }
@@ -193,6 +189,11 @@ class MainActivity : Activity(), SensorEventListener {
         diag.body.addView(logText)
         diag.body.addView(primary("Clear log", filled = false) { EventLog.clear(this); refresh() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(16) })
         screen.add(diag)
+
+        screen.section("Doctrine", Tier.NOTES)
+        screen.add(doctrineCard(DOCTRINE_NOTES))
+        screen.add(notesCard("Design notes", "Each transition, and why it moves as it does", DESIGN_NOTES), px(12))
+
 
         setContentView(root)
         panes.record(root, stage, actionSlot)
