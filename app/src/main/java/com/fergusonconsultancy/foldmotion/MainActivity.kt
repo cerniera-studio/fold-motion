@@ -37,7 +37,7 @@ import com.cerniera.kit.*
  * Fold Motion's settings, rebuilt to Bellezza Necessaria (23 Oct 2026). The transition itself
  * is the first thing on the page, playing live on a stage whose controls stay hidden until you
  * touch it. Then the style, the options that belong to it (only when they apply), what the
- * phone must allow, one main action, and the doctrine and design notes folded away.
+ * phone must allow, one main action, and How it works folded under the stage.
  */
 class MainActivity : Activity(), SensorEventListener {
 
@@ -105,6 +105,10 @@ class MainActivity : Activity(), SensorEventListener {
         actionSlot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         panes.add(actionSlot, px(18))
         val root = panes.build()
+
+        // ---- How it works (30 Nov 2026): folded, first under the stage. The design notes and the
+        // app's notes from the doctrine card, together; the doctrine itself now lives on the site only.
+        screen.add(notesCard("How it works", "Each transition, fold speed and the room's light", DESIGN_NOTES + DOCTRINE_NOTES), px(22))
 
         // ---- Access: first, as in every Cerniera app (29 Nov 2026)
         screen.section("Access", Tier.ACCESS)
@@ -179,7 +183,7 @@ class MainActivity : Activity(), SensorEventListener {
         screen.add(scattoBlock, px(12))
         showScatto(animate = false)
 
-        // ---- Diagnostics (technical), then the doctrine and notes at the foot
+        // ---- Diagnostics (technical), at the foot
         screen.section("Diagnostics", Tier.TECHNICAL)
         val diag = Fold(this, "Status and event log", "For Claude when something misbehaves")
         diagnostics = text("", 12.5f, Kit.MUTED).apply { typeface = Typeface.MONOSPACE; setTextIsSelectable(true) }
@@ -190,9 +194,6 @@ class MainActivity : Activity(), SensorEventListener {
         diag.body.addView(primary("Clear log", filled = false) { EventLog.clear(this); refresh() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(16) })
         screen.add(diag)
 
-        screen.section("Doctrine", Tier.NOTES)
-        screen.add(doctrineCard(DOCTRINE_NOTES))
-        screen.add(notesCard("Design notes", "Each transition, and why it moves as it does", DESIGN_NOTES), px(12))
 
 
         setContentView(root)
@@ -420,8 +421,8 @@ class MainActivity : Activity(), SensorEventListener {
     companion object {
         val DOCTRINE_NOTES = listOf(
             "Two vessels" to "Travaso is Italian for pouring from one vessel into another. The two screens are the vessels and the hinge is the neck between them: your screen is the liquid, poured out of the crease on opening, drained back into it on closing and poured onto the cover. Only Android lets an app draw across both screens and over everything on them, and the meniscus is a GPU shader running at the screen's full rate.",
-            "Concentrato" to "Every style reads how fast you folded. Opening, from the hinge passing 90 degrees to One UI switching; closing, from how quickly you usually close. A fast fold keeps only the movement: no sparks, no glow, no bloom. A slow one keeps every detail. Switch it off and every fold gets everything.",
-            "The Giulietta principle" to "The preview's controls stay hidden in the stage until your finger lands on it. Travaso's light colour only appears when Travaso is chosen. The eyebrows and the lines under each title fall away while you fling the page, and the page itself stretches like one surface.",
+            "Fold speed" to "Every style reads how fast you folded. Opening, from the hinge passing 90 degrees to One UI switching; closing, from how quickly you usually close. A fast fold keeps only the movement: no sparks, no glow, no bloom. A slow one keeps every detail. Switch it off and every fold gets everything.",
+            "What stays hidden" to "The preview's controls stay hidden in the stage until your finger lands on it. Travaso's light colour only appears when Travaso is chosen. The eyebrows and the lines under each title fall away while you fling the page, and the page itself stretches like one surface.",
             "The room's light" to "A real lamp looks different by day and by night, so these do too. In daylight you see the lamp: its housing, its dark lens, the unlit LEDs as dark beads, and crisp light with no bloom. At dusk a halo forms and the unlit beads hold embers. In the dark the housing disappears and only light is left, blooming onto your screen, a little dimmer so it is kind to your eyes. The light sensor is read while the screen is on, so it is ready the moment you fold.",
         )
         val DESIGN_NOTES = listOf(
