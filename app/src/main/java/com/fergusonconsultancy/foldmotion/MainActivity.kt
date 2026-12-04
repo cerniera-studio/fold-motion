@@ -78,6 +78,10 @@ class MainActivity : Activity(), SensorEventListener {
         // Fold Motion keeps Visconti (night) in either light: the stage's lamps are judged against it
         Kit.dark = true
         if (Crash.show(this, "Fold Motion")) return
+        // Debug builds only, for the studio site's pictures (4 Dec 2026): the chosen style's opening held
+        // full screen over a sample home screen, as the phone shows it on the main screen
+        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
+            intent?.getStringExtra("showcase")?.toFloatOrNull()?.let { showcase(it); return }
         // For the emulator walk-through: Scatto's character and strength, set before the card is built
         intent?.getStringExtra("character")?.let { n -> Haptics.Character.entries.find { it.name == n }?.let { Haptics.setCharacter(this, it) } }
         intent?.getStringExtra("strength")?.let { n -> Haptics.Strength.entries.find { it.name == n }?.let { Haptics.setStrength(this, it) } }
@@ -444,6 +448,24 @@ class MainActivity : Activity(), SensorEventListener {
  * gather beneath it and recede a few seconds after the last touch.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
+/** The opening at [p] (1 closed, 0 open), full screen over a sample home screen. */
+private fun MainActivity.showcase(p: Float) {
+    val root = FrameLayout(this)
+    val overlay = FoldOverlayView(this)
+    root.addView(SampleScreen(this), FrameLayout.LayoutParams(-1, -1))
+    root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+    setContentView(root)
+    root.post {
+        MotionConfig.apply(this)
+        overlay.mode = FoldOverlayView.Mode.OPEN
+        overlay.density = 1f
+        overlay.brightness = MotionConfig.openBrightness(this)
+        overlay.setLight(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), 0.55f)
+        overlay.setContentSize(root.width, root.height)
+        overlay.show(p)
+    }
+}
+
 class Stage(ctx: Context) : FrameLayout(ctx), Fits {
     /** In a wide shape, how tall the pane lets the stage be; 0 when only the width decides. */
     override var maxH = 0

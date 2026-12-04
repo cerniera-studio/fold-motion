@@ -45,6 +45,19 @@ for light in 0.05 0.5 0.95; do
     adb exec-out screencap -p > "shot-light$light-p$p.png"
   done
 done
+# Pictures for the studio's site (4 Dec 2026): two styles caught mid-opening, full screen on the main screen
+adb shell wm density 280; adb shell wm size 1503x1568; sleep 3
+for pair in TRAVASO:0.5 FANALE:0.45; do
+  style=${pair%%:*}; p=${pair##*:}
+  printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="style">%s</string><string name="opening_effect">%s</string><string name="closing_effect">%s</string></map>\n' $style $style $style > fm.xml
+  adb shell am force-stop $PKG
+  adb push fm.xml /data/local/tmp/fm.xml >/dev/null; adb shell chmod 644 /data/local/tmp/fm.xml
+  adb shell run-as $PKG cp /data/local/tmp/fm.xml shared_prefs/fold_motion.xml
+  adb shell am start -n $PKG/.MainActivity --es showcase "$p"; sleep 5
+  adb exec-out screencap -p > "shot-showcase-main-$(echo $style | tr A-Z a-z).png"
+done
+adb shell wm size reset; adb shell wm density reset
+
 adb logcat -d > app-log.txt
 if adb logcat -d | grep -A2 "FATAL EXCEPTION" | grep -q "Process: $PKG"; then echo "::error::Fold Motion crashed"; grep -A20 "FATAL EXCEPTION" app-log.txt | head -40; exit 1; fi
 echo "No crash"
