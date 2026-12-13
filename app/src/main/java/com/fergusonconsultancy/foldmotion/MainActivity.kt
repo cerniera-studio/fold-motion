@@ -52,6 +52,7 @@ class MainActivity : Activity(), SensorEventListener {
     private lateinit var closingChips: Chips
     private lateinit var closingDetail: TextView
     private lateinit var rimBlock: LinearLayout
+    private lateinit var rimDetail: TextView
     private lateinit var overlayRow: Row
     private lateinit var overlayValue: TextView
     private lateinit var backgroundValue: TextView
@@ -167,10 +168,14 @@ class MainActivity : Activity(), SensorEventListener {
         rimBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         rimBlock.addView(text("Rim light", 14f, Kit.MUTED, 450).apply { setPadding(px(4), 0, 0, px(8)) })
         val rims = MotionConfig.Rim.entries
-        rimBlock.addView(Segmented(this, rims.map { it.label }, rims.indexOf(MotionConfig.rim(this))) { i ->
-            MotionConfig.setRim(this, rims[i]); stage.play(open = true)
+        // Five colours since Soglia (13 Dec 2026): chips that scroll, so no label is squeezed on the cover
+        rimBlock.addView(Chips(this, rims.map { it.label }, rims.indexOf(MotionConfig.rim(this))) { i ->
+            MotionConfig.setRim(this, rims[i]); showRimDetail(); stage.play(open = true)
         }, LinearLayout.LayoutParams(-1, -2))
+        rimDetail = text("", 13.5f, Kit.MUTED).apply { tag = SECONDARY; setPadding(px(4), px(10), 0, 0) }
+        rimBlock.addView(rimDetail)
         screen.add(rimBlock, px(18))
+        showRimDetail()
         describe(); showRim(animate = false)
 
         screen.add(Card(this).apply {
@@ -235,6 +240,32 @@ class MainActivity : Activity(), SensorEventListener {
         if (rimBlock.visibility == v) return
         if (animate) android.transition.TransitionManager.beginDelayedTransition(screen.column)
         rimBlock.visibility = v
+    }
+
+    /**
+     * Soglia (13 Dec 2026): under "The app", what it does and where it learns the app from, shown
+     * with the last app you had open. Without Fold Taskbar or Usage access it can't know, and the
+     * line says so and takes you to Usage access.
+     */
+    private fun showRimDetail() {
+        if (!::rimDetail.isInitialized) return
+        rimDetail.setOnClickListener(null)
+        rimDetail.isClickable = false
+        if (MotionConfig.rim(this) != MotionConfig.Rim.APP) { rimDetail.visibility = View.GONE; return }
+        rimDetail.visibility = View.VISIBLE
+        val shown = AppLight.lastApp?.let { "Shown here with ${AppLight.label(this, it)}, the last app you had open. " } ?: ""
+        rimDetail.text = when {
+            AppLight.heardTaskbar -> "The liquid takes the colour of the app the screen opens onto; on the home screen, your colours. ${shown}Fold Taskbar tells it which app that is."
+            AppLight.usageAllowed(this) -> "The liquid takes the colour of the app the screen opens onto; on the home screen, your colours. ${shown}Usage access tells it which app that is."
+            else -> {
+                rimDetail.isClickable = true
+                rimDetail.setOnClickListener {
+                    runCatching { startActivity(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+                }
+                if (AppLight.taskbarInstalled(this)) "To know which app the screen opens onto, switch Fold Taskbar on, or tap here to allow Usage access. Until then, your colours."
+                else "To know which app the screen opens onto, tap here to allow Usage access. Until then, your colours."
+            }
+        }
     }
 
     /** Keeps the lines under each choice true, and the preset row honest: a mix shows as Custom. */
@@ -346,6 +377,9 @@ class MainActivity : Activity(), SensorEventListener {
         if (!::screen.isInitialized) return
         hingeSensor?.let { sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
         refresh()
+        // Soglia: back from Usage access, or with a new last app; the preview wears that app's colour
+        showRimDetail()
+        MotionConfig.resolveRim(this, preview = true)
         if (intent?.hasExtra("hold") != true) stage.postDelayed({ stage.play(open = true) }, 450)
     }
 

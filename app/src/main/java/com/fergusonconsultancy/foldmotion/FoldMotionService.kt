@@ -334,6 +334,12 @@ class FoldMotionService : Service(), SensorEventListener {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
         })
+        // Soglia (13 Dec 2026): Fold Taskbar says which app is in front, so Travaso can take its colour.
+        // Exported because it comes from another app; what it carries is only a package name.
+        val front = IntentFilter(AppLight.FRONT_APP)
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(AppLight.receiver, front, RECEIVER_EXPORTED)
+        else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(AppLight.receiver, front)
+        AppLight.ask(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -344,6 +350,7 @@ class FoldMotionService : Service(), SensorEventListener {
         stopListening()
         if (::sensorManager.isInitialized) Ambient.stop(sensorManager)
         runCatching { unregisterReceiver(screenReceiver) }
+        runCatching { unregisterReceiver(AppLight.receiver) }
         Choreographer.getInstance().removeFrameCallback(frameCallback)
         windowContext?.let { runCatching { it.unregisterComponentCallbacks(displayCallbacks) } }
         runCatching { postureTracker?.removeWindowLayoutInfoListener(postureListener) }
