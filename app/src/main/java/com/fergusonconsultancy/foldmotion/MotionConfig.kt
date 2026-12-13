@@ -55,6 +55,8 @@ object MotionConfig {
      */
     enum class Rim(val label: String, val glow: Int, val core: Int) {
         THEME("Your colours", android.graphics.Color.rgb(236, 196, 120), android.graphics.Color.rgb(255, 244, 222)),
+        /** Soglia (13 Dec 2026): the colour of the app the screen opens onto; your colours on the home screen. */
+        APP("The app", android.graphics.Color.rgb(236, 196, 120), android.graphics.Color.rgb(255, 244, 222)),
         CHAMPAGNE("Champagne", android.graphics.Color.rgb(236, 196, 120), android.graphics.Color.rgb(255, 244, 222)),
         ROSSO("Rosso", android.graphics.Color.rgb(246, 20, 34), android.graphics.Color.rgb(255, 118, 98)),
         VISCONTI("Visconti", android.graphics.Color.rgb(36, 222, 120), android.graphics.Color.rgb(200, 255, 214)),
@@ -68,10 +70,24 @@ object MotionConfig {
     var RIM_GLOW = Rim.CHAMPAGNE.glow
     var RIM_CORE = Rim.CHAMPAGNE.core
 
-    /** Resolves RIM_GLOW and RIM_CORE from the choice; for THEME, from the wallpaper's accent. */
-    fun resolveRim(context: android.content.Context) {
+    /**
+     * Resolves RIM_GLOW and RIM_CORE from the choice; for THEME, from the wallpaper's accent; for
+     * APP (Soglia), from the icon of the app in front, or, with [preview], the last app you had
+     * open (the settings screen is itself in front then). The home screen, or no app known,
+     * falls back to the theme's.
+     */
+    fun resolveRim(context: android.content.Context, preview: Boolean = false) {
         val r = RIM
+        if (r == Rim.APP) {
+            val light = AppLight.light(context, preview)
+            if (light != null) { RIM_GLOW = light.first; RIM_CORE = light.second; return }
+            resolveTheme(context); return
+        }
         if (r != Rim.THEME) { RIM_GLOW = r.glow; RIM_CORE = r.core; return }
+        resolveTheme(context)
+    }
+
+    private fun resolveTheme(context: android.content.Context) {
         val accent = runCatching { context.getColor(android.R.color.system_accent1_300) }.getOrNull()
         if (accent == null) { RIM_GLOW = Rim.CHAMPAGNE.glow; RIM_CORE = Rim.CHAMPAGNE.core; return }
         val hsv = FloatArray(3)
@@ -97,7 +113,7 @@ object MotionConfig {
     fun setRim(context: android.content.Context, r: Rim) {
         context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putString("rim", r.name).apply()
         RIM = r
-        resolveRim(context)
+        resolveRim(context, preview = true)
     }
 
     /**
