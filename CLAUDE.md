@@ -28,3 +28,13 @@ Mechack's standing rule for every app, feature and enhancement. The full version
 - **Push what's possible.** Aim for what hasn't been done on a phone yet, not just what other apps do. Find the way through a hard problem before deciding it can't be done.
 - **The reference is Nastro's thirty-first review:** real materials drawn as themselves (suede, spun copper, polished bevels, brass), one clean outline with openings cut into the material, every detail doing a job, parts at the real object's scale and logic, designed empty states, type set as a maker would (Italiana, champagne #D9BB86, tracked capitals). The bar keeps rising.
 - Every detail still serves a function (Bellezza Necessaria), stays legible, and holds up in every shape and orientation (claude/adaptive-quality.md).
+
+# Build what was asked: the brief check (13 Dec 2026)
+
+Mechack's standing rule for every repo and session. The full version is the project doc `claude/brief-check.md`. *Why:* Soglia (13 Dec) was asked for across Fold Motion but was quietly narrowed to Travaso, behind a setting that wasn't on by default, and reported done. He saw no change, and the work was wasted.
+
+1. **Start from his words.** Quote his exact request (chat, daily page reply or the card he approved) at the top of the design doc.
+2. **Mismatch or ambiguity: stop and ask.** If the request names something that doesn't exist or doesn't match the code, or can be read more than one way (which styles, screens or apps; on by default or opt-in), ask him in one or two plain lines before writing code. Never narrow, widen or reinterpret the scope silently.
+3. **Visible by default.** What he asked for is on and visible once he installs the build, unless he said otherwise. If it needs a setting, permission or another app, ask before building.
+4. **Re-check before merging.** Whoever merges compares his exact words with what the code does, including work written by another session. Raise any difference with him first.
+5. **Say what he'll see.** Every "done" names what he will see and where, alongside main's commit and Build APK number.
