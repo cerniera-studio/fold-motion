@@ -26,7 +26,7 @@ Things the emulator can't show, checked by hand on the Galaxy Z Fold 8 Ultra. Of
 
 ## The room's light
 
-- [ ] In a dark room the lamps lose their housings and leave only light <!-- giro: dark -->
+- [x] In a dark room the lamps lose their housings and leave only light <!-- giro: dark -->
 
 ## Shapes
 
