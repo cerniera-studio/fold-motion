@@ -105,3 +105,41 @@ jobs:
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git checkout --orphan screens && git rm -rqf . && cp /tmp/s/* . 2>/dev/null || true
           git add -A && git commit -qm "Screens for run ${{ github.run_number }}" && git push -f origin screens
+
+  # Android 16 check (22 Dec 2026): installs this build on Android 16, the Fold's Android, and opens
+  # it in the four shapes; any crash fails the run. The other emulator tests stay on Android 13, which
+  # can't see Android 14+ rules (Officina build 36 closed on opening on the Fold). See .github/android16.sh
+  android-16:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: FoldMotion-apk
+          path: a16-apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open on Android 16
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: bash .github/android16.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android16
+          path: |
+            a16-*.png
+            android16*.txt
