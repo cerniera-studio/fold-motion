@@ -367,12 +367,22 @@ object MotionConfig {
 
     /**
      * A slow close waits for the hinge to report shut (or for One UI to switch to the cover: on
-     * the Fold 8 the hinge often reports nothing mid-close and only 180 to 0 after the switch).
-     * Opening flat again gives the screen straight back; past this many ms into the effect (at
-     * the designed speed) the phone is taken to be held part-folded and the screen is given back.
-     * Kept under WATCHDOG_MS.
+     * the Fold 8 the hinge often reports nothing mid-close and only 180 to 0 after the switch),
+     * for as long as the phone is still turning on its hinge (HingeTurn). Once it stops, it is
+     * being held half-folded (Flex Mode) and the screen is given straight back (23 Dec 2026:
+     * the wait used to run to 6 s, so the light stayed over every app in Flex Mode). This is the
+     * longest it waits however the phone moves. Kept under WATCHDOG_MS.
      */
-    const val SLOW_CLOSE_WAIT_MS = 6000L
+    const val SLOW_CLOSE_WAIT_MS = 4000L
+
+    /** The wait past the build-up when the gyroscope says nothing at all. */
+    const val BLIND_WAIT_MS = 900L
+
+    /** Nothing of a close may be left after this long, even if Android stops delivering frames. */
+    const val CLOSE_DEADLINE_MS = 5500L
+
+    /** Half-folded and held, One UI can report flat for a moment; shorter than this is not an opening. */
+    const val FLAT_BLIP_MS = 300L
     const val FADE_MS = 200L
 
     /**

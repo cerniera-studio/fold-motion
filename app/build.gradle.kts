@@ -57,4 +57,5 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
     // Cerniera's Kit: palette, type, controls, the doctrine and crash reports (git submodule at kit/)
     implementation(project(":kit"))
+    testImplementation("junit:junit:4.13.2")
 }
