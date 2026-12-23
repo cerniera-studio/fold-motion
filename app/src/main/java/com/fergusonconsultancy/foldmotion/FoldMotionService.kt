@@ -151,7 +151,16 @@ class FoldMotionService : Service(), SensorEventListener {
      * shift of the hinge is not a new close. Shutting it from here plays the finale alone.
      */
     private var restingHalf = false
+        set(v) { field = v; if (v) restAt = SystemClock.uptimeMillis() }
+    private var restAt = 0L
     private var flatSince = 0L
+
+    /**
+     * Opened flat since coming to rest, and for longer than a blip. A flat posture from before the
+     * rest doesn't count: Android can report half-opened late, after the screen was given back,
+     * which played the close over again (found on the emulated foldable, 23 Dec 2026).
+     */
+    private fun flatSinceRest(now: Long) = flatSince > restAt && now - flatSince >= MotionConfig.FLAT_BLIP_MS
 
     /** A close must never outlive this, even if Android's frame signal stalls. */
     private val closeDeadline = Runnable {
@@ -570,7 +579,7 @@ class FoldMotionService : Service(), SensorEventListener {
         // Record what was seen and decided, for the home screen log
         // Held half-folded: only opening right up or shutting ends it
         if (restingHalf && ((!closing && angle >= 150f) ||
-                (postureFlat == true && now - flatSince >= MotionConfig.FLAT_BLIP_MS))) restingHalf = false
+                (postureFlat == true && flatSinceRest(now)))) restingHalf = false
         val held = restingHalf && closing && angle > 1f
         val step = "Hinge ${previous.roundToInt()}° to ${angle.roundToInt()}°"
         val decision = when {
@@ -813,7 +822,7 @@ class FoldMotionService : Service(), SensorEventListener {
         val scale = animScale()
         val decision = when {
             phase != Phase.IDLE -> "an effect is already running"
-            restingHalf && now - flatSince < MotionConfig.FLAT_BLIP_MS -> "still held half-folded: ignored"
+            restingHalf && !flatSinceRest(now) -> "still held half-folded: ignored"
             now - lastOpenStepAt < MotionConfig.BOUNCE_GUARD_MS || now - lastInnerSwitchAt < MotionConfig.BOUNCE_GUARD_MS ->
                 "just opened, settling: ignored"
             !innerShowingNow() -> "cover is showing: skipped"
@@ -941,7 +950,7 @@ class FoldMotionService : Service(), SensorEventListener {
                         else -> null
                     }
                     if (why != null) {
-                        EventLog.add(this, "Flex Mode ${t.roundToInt()}ms in, $why: screen given back")
+                        EventLog.add(this, "Flex Mode ${t.roundToInt()}ms in, $why (${hingeTurn.describe()}): screen given back")
                         rest(planP(t))
                         Choreographer.getInstance().postFrameCallback(frameCallback)
                         return

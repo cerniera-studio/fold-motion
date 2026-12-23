@@ -33,6 +33,9 @@ class HingeTurn : SensorEventListener {
     /** True: stopped. False: still turning. Null: not enough readings to say. */
     fun stopped(): Boolean? = turn.stopped()
 
+    /** For the log: how far it turned in the window. */
+    fun describe(): String = turn.degrees()?.let { "turned ${"%.1f".format(java.util.Locale.UK, it)}° in ${WINDOW_MS}ms" } ?: "no reading"
+
     override fun onSensorChanged(e: SensorEvent) = turn.add(e.timestamp / 1_000_000L, e.values[1])
     override fun onAccuracyChanged(s: Sensor?, a: Int) = Unit
 
@@ -52,7 +55,10 @@ class HingeTurn : SensorEventListener {
             if (count < SIZE) count++
         }
 
-        fun stopped(): Boolean? {
+        fun stopped(): Boolean? = degrees()?.let { it < STILL_DEG }
+
+        /** How far the phone has turned over the window, either way; null with too few readings. */
+        fun degrees(): Double? {
             if (count < 2) return null
             var i = (head - 1 + SIZE) % SIZE
             val newest = at[i]
@@ -60,7 +66,7 @@ class HingeTurn : SensorEventListener {
             for (n in 1 until count) {
                 val before = (i - 1 + SIZE) % SIZE
                 sum += (rate[i] + rate[before]) / 2f * (at[i] - at[before]) / 1000f
-                if (newest - at[before] >= WINDOW_MS) return abs(Math.toDegrees(sum.toDouble())) < STILL_DEG
+                if (newest - at[before] >= WINDOW_MS) return abs(Math.toDegrees(sum.toDouble()))
                 i = before
             }
             return null

@@ -39,6 +39,8 @@ start() {  # style
   # The first reading only tells the service where the hinge is
   hinge 179; sleep 0.5; hinge 180; sleep 1.5
 }
+# A cold emulator drops the first frames and reports late: one fold and a rest to warm it up
+start FANALE; hinge 90; sleep 8; hinge 180; sleep 15
 for style in FANALE TRAVASO CIRCUITO FANALE_REVERSE; do
   start $style
   # 1. Half-folded and held: covered, then given back
@@ -56,11 +58,12 @@ for style in FANALE TRAVASO CIRCUITO FANALE_REVERSE; do
 done
 # 4. A slow close, still turning on the hinge: it waits, then finishes when shut
 start FANALE
-turning 0.6; sleep 0.3; hinge 90; sleep 2.2
+turning 0.6; sleep 0.3; adb emu sensor get gyroscope > shots/gyro.txt 2>&1; hinge 90; sleep 2.2
+adb shell dumpsys sensorservice </dev/null | tr -d '\r' | grep -iA8 'gyroscope' | head -80 >> shots/gyro.txt; log > shots/slow-close-wait.txt
 [ "$(covering)" = yes ] && note "slow close, still turning: the light waits" || fail "slow close, still turning: the screen was given back early"
 shot slow-close
 turning 0; t=$(until_gone 9000) && { [ $t -le 1600 ] && note "stopped part-way: the screen is back about ${t}ms on" || fail "stopped part-way: the effect stayed ${t}ms"; } || fail "stopped part-way: the effect never left"
-hinge 180; sleep 2; turning 0.6; sleep 0.3; hinge 90; sleep 1.8; hinge 0; sleep 0.6; log > shots/slow-close-log.txt
+hinge 180; sleep 2; turning 0.6; sleep 0.3; hinge 90; sleep 1.8; hinge 0; sleep 2; log > shots/slow-close-log.txt
 grep -q "after a slow close: finale now" shots/slow-close-log.txt && note "slow close: the finale waits for shut" || fail "slow close: no finale at shut"
 turning 0; sleep 3; [ "$(covering)" = no ] || fail "after a slow close the effect stayed"
 hinge 180
