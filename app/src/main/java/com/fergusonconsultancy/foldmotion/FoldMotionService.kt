@@ -142,6 +142,33 @@ class FoldMotionService : Service(), SensorEventListener {
      */
     private var awaitingHinge = false
     private var hingeShut = false
+    private var waitFrom = 0L
+    private val hingeTurn = HingeTurn()
+
+    /**
+     * Flex Mode (23 Dec 2026): this fold's close was given back because the phone is held
+     * half-folded. Until it opens or shuts, nothing plays again: a late 90 degree report or a
+     * shift of the hinge is not a new close. Shutting it from here plays the finale alone.
+     */
+    private var restingHalf = false
+    private var flatSince = 0L
+
+    /** A close must never outlive this, even if Android's frame signal stalls. */
+    private val closeDeadline = Runnable {
+        if (phase == Phase.PLAYING || phase == Phase.HOLDING || phase == Phase.FADING) {
+            EventLog.add(this, "Close deadline: frames stalled, screen cleared")
+            restingHalf = true
+            finish()
+        }
+    }
+
+    /** Half-folded and held: the screen goes back to the app. */
+    private fun rest(from: Float) {
+        awaitingHinge = false
+        restingHalf = true
+        fadeFrom = from
+        enter(Phase.FADING)
+    }
 
     /** Closing progress at t ms into the effect, following the plan. */
     private fun planP(t: Float): Float =
@@ -237,8 +264,10 @@ class FoldMotionService : Service(), SensorEventListener {
 
             // Travaso: a close that played on the inner screen carries on onto the cover
             // Every transition carries on onto the cover (27 Nov 2026), as Travaso does
-            val pourDue = !inner && MotionConfig.CLOSING_EFFECT in COVER_EFFECTS &&
-                (phase == Phase.PLAYING || phase == Phase.HOLDING)
+            // So does one shut from Flex Mode, whose light had already left the main screen
+            val pourDue = !inner && MotionConfig.CLOSING_EFFECT in COVER_EFFECTS && animScale() > 0f &&
+                (phase == Phase.PLAYING || phase == Phase.HOLDING || restingHalf)
+            restingHalf = false
             if (!inner) {
                 // Scatto: a close with no transition (or one cut short before its climax) is still felt
                 if (!closeFelt && isInteractive()) {
@@ -539,6 +568,10 @@ class FoldMotionService : Service(), SensorEventListener {
         if (!closing) lastOpenStepAt = now
 
         // Record what was seen and decided, for the home screen log
+        // Held half-folded: only opening right up or shutting ends it
+        if (restingHalf && ((!closing && angle >= 150f) ||
+                (postureFlat == true && now - flatSince >= MotionConfig.FLAT_BLIP_MS))) restingHalf = false
+        val held = restingHalf && closing && angle > 1f
         val step = "Hinge ${previous.roundToInt()}° to ${angle.roundToInt()}°"
         val decision = when {
             !closing && phase == Phase.ARMED -> "still opening, cover already blacked out"
@@ -549,8 +582,10 @@ class FoldMotionService : Service(), SensorEventListener {
             phase == Phase.ARMED -> "closed again before the switch: cover cleared"
             !innerNow -> "closing, but the cover is showing: skipped"
             bounce -> "hinge bounced while opening: ignored"
+            held -> "held half-folded: ignored"
             phase != Phase.IDLE -> "still closing, effect already playing"
             scale <= 0f -> "closing, but animations are off in Developer options: skipped"
+            restingHalf -> "shut from half-folded: finale PLAYED"
             else -> "closing on the inner screen: PLAYED"
         }
         EventLog.add(this, "$step, $decision")
@@ -567,7 +602,7 @@ class FoldMotionService : Service(), SensorEventListener {
             // Changed their mind and closed again while still on the cover
             phase == Phase.ARMED && closing -> finish()
             // Closing the inner screen
-            phase == Phase.IDLE && innerNow && closing && !bounce -> startClose(now, scale)
+            phase == Phase.IDLE && innerNow && closing && !bounce && !held -> startClose(now, scale, fromHalf = restingHalf)
             // The hinge says closed while still building up (a quicker close than usual, or a slow
             // one the effect has been waiting for): straight to the finale from wherever it is
             phase == Phase.PLAYING && closing && angle <= 1f && elapsed() < finaleAt -> {
@@ -584,6 +619,8 @@ class FoldMotionService : Service(), SensorEventListener {
             phase == Phase.PLAYING && closing && angle <= 1f -> hingeShut = true
             // Opened back up mid-fold: let the blades go
             (phase == Phase.PLAYING || phase == Phase.HOLDING) && currentInner && !closing -> {
+                // Eased back but not opened right up: held half-folded, so don't play again
+                if (angle < 150f) restingHalf = true
                 fadeFrom = currentProgress()
                 enter(Phase.FADING)
             }
@@ -638,7 +675,10 @@ class FoldMotionService : Service(), SensorEventListener {
         if (next == Phase.PLAYING) {
             mainHandler.removeCallbacks(frameCheck)
             mainHandler.postDelayed(frameCheck, FRAME_CHECK_MS)
-        }
+            mainHandler.removeCallbacks(closeDeadline)
+            mainHandler.postDelayed(closeDeadline, MotionConfig.CLOSE_DEADLINE_MS)
+            hingeTurn.start(sensorManager)
+        } else hingeTurn.stop(sensorManager)
         if (!ticking) {
             ticking = true
             Choreographer.getInstance().postFrameCallback(frameCallback)
@@ -697,7 +737,8 @@ class FoldMotionService : Service(), SensorEventListener {
         mainHandler.postDelayed({ if (phase == Phase.COVER_POUR) logWindow("during the hold") }, 150)
     }
 
-    private fun startClose(now: Long, scale: Float) {
+    private fun startClose(now: Long, scale: Float, fromHalf: Boolean = false) {
+        restingHalf = false
         MotionConfig.resolveRim(this)
         overlay?.mode = FoldOverlayView.Mode.CLOSE
         overlay?.creaseAcross = creaseRunsAcross()
@@ -708,7 +749,8 @@ class FoldMotionService : Service(), SensorEventListener {
         // Speed (set in the app) shortens or lengthens the plan; the switch still caps it
         val speed = MotionConfig.closeSpeed(this).coerceIn(MotionConfig.SPEED_MIN, MotionConfig.SPEED_MAX)
         overlay?.brightness = MotionConfig.closeBrightness(this)
-        val plan = Plan.make(predicted?.let { it }, scale / speed, MotionConfig.finaleMsFor(MotionConfig.CLOSING_EFFECT))
+        // Shut from Flex Mode the phone is all but closed: the shortest build-up, then the finale
+        val plan = Plan.make(if (fromHalf) 0f else predicted, scale / speed, MotionConfig.finaleMsFor(MotionConfig.CLOSING_EFFECT))
         finaleAt = plan.buildMs
         buildMs = plan.buildMs
         awaitingHinge = false
@@ -726,7 +768,8 @@ class FoldMotionService : Service(), SensorEventListener {
             "Closing planned: build-up ${finaleAt.roundToInt()}ms, finale ${finaleMs.roundToInt()}ms" +
                 (predicted?.let { ", switch expected at ${it.roundToInt()}ms" } ?: ", still learning your switch timing")
         )
-        playStartAt = now
+        // A close shut from Flex Mode says nothing of how long this owner's closes take
+        playStartAt = if (fromHalf) 0L else now
         stats.reset()
         overlay?.drawCount = 0
         tickDone = false
@@ -751,6 +794,7 @@ class FoldMotionService : Service(), SensorEventListener {
         val flat = fold?.state == androidx.window.layout.FoldingFeature.State.FLAT
         val half = fold?.state == androidx.window.layout.FoldingFeature.State.HALF_OPENED
         val was = postureFlat
+        if (flat && was != true) flatSince = SystemClock.uptimeMillis()
         postureFlat = if (fold == null) null else flat
         // The hinge says which way the crease runs on the screen as it is held now
         if (fold != null) creaseAcross = fold.orientation == androidx.window.layout.FoldingFeature.Orientation.HORIZONTAL
@@ -769,6 +813,7 @@ class FoldMotionService : Service(), SensorEventListener {
         val scale = animScale()
         val decision = when {
             phase != Phase.IDLE -> "an effect is already running"
+            restingHalf && now - flatSince < MotionConfig.FLAT_BLIP_MS -> "still held half-folded: ignored"
             now - lastOpenStepAt < MotionConfig.BOUNCE_GUARD_MS || now - lastInnerSwitchAt < MotionConfig.BOUNCE_GUARD_MS ->
                 "just opened, settling: ignored"
             !innerShowingNow() -> "cover is showing: skipped"
@@ -880,18 +925,27 @@ class FoldMotionService : Service(), SensorEventListener {
                 // a slower close than usual, so wait for it rather than finish early
                 if (!awaitingHinge && !hingeShut && t >= finaleAt && finaleAt == buildMs && lastAngle > 1f && currentInner) {
                     awaitingHinge = true
+                    waitFrom = SystemClock.uptimeMillis()
                     finaleAt = Float.MAX_VALUE
                     EventLog.add(this, "Slower close than usual: waiting for the hinge (${lastAngle.roundToInt()}°)")
                     logWindow("as the wait begins")
                 }
-                // Held part-folded rather than closing: give the screen back
-                if (awaitingHinge && t > kotlin.math.min(MotionConfig.SLOW_CLOSE_WAIT_MS * scale, MotionConfig.WATCHDOG_MS - 500f)) {
-                    awaitingHinge = false
-                    EventLog.add(this, "No hinge report after ${t.roundToInt()}ms: phone held part-folded, screen given back")
-                    fadeFrom = planP(t)
-                    enter(Phase.FADING)
-                    Choreographer.getInstance().postFrameCallback(frameCallback)
-                    return
+                // Held half-folded rather than closing (Flex Mode): give the screen back
+                if (awaitingHinge) {
+                    val stopped = hingeTurn.stopped()
+                    val waited = SystemClock.uptimeMillis() - waitFrom
+                    val why = when {
+                        stopped == true -> "the phone has stopped half-folded"
+                        stopped == null && waited > MotionConfig.BLIND_WAIT_MS -> "no gyroscope reading, taken as half-folded"
+                        t > MotionConfig.SLOW_CLOSE_WAIT_MS -> "still moving but not shut"
+                        else -> null
+                    }
+                    if (why != null) {
+                        EventLog.add(this, "Flex Mode ${t.roundToInt()}ms in, $why: screen given back")
+                        rest(planP(t))
+                        Choreographer.getInstance().postFrameCallback(frameCallback)
+                        return
+                    }
                 }
                 val p = planP(t)
                 val k = if (t >= finaleAt + finaleMs) 1f else 0f
@@ -918,7 +972,7 @@ class FoldMotionService : Service(), SensorEventListener {
             Phase.HOLDING -> {
                 // Blades shut and black until One UI switches to the cover
                 view.show(1f)
-                if (t > MotionConfig.HOLD_TIMEOUT_MS * scale) { fadeFrom = 1f; enter(Phase.FADING) }
+                if (t > MotionConfig.HOLD_TIMEOUT_MS * scale) rest(1f)
             }
             Phase.ARMED, Phase.WAITING_PANEL, Phase.AWAIT_UNLOCK -> {
                 // Cover held black until One UI switches; armDeadline clears it if it never does
@@ -1029,6 +1083,8 @@ class FoldMotionService : Service(), SensorEventListener {
         ticking = false
         Choreographer.getInstance().removeFrameCallback(frameCallback)
         mainHandler.removeCallbacks(frameCheck)
+        mainHandler.removeCallbacks(closeDeadline)
+        if (::sensorManager.isInitialized) hingeTurn.stop(sensorManager)
         mainHandler.removeCallbacks(revealDeadline)
         mainHandler.removeCallbacks(armDeadline)
         mainHandler.removeCallbacks(unlockDeadline)

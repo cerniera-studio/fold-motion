@@ -10,6 +10,8 @@ A fold transition for the Galaxy Z Fold8 Ultra. Three styles, chosen in the app:
 
 **Concentrato** (on by default): every style reads how fast you folded and keeps less detail the faster you go; the movement itself always stays. The settings screen plays each transition live and carries the design charter and notes.
 
+**Flex Mode** (23 Dec 2026): a close waits for as long as the phone is still turning on its hinge. Stop half-folded and the screen goes back to the app; nothing plays again until you open or shut it.
+
 The effect learns your closing speed and fits itself inside it, measures its own frame timing, and restarts itself if the phone kills it.
 
 ## The Kit
