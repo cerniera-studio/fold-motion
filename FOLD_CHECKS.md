@@ -7,10 +7,10 @@ Things the emulator can't show, checked by hand on the Galaxy Z Fold 8 Ultra. Of
 - [x] Circuito: opening and closing, the light meets at the moment the phone does
 - [x] Fanale: opening and closing, on the main screen and on to the cover
 - [x] Otto: both lamps run at once and meet in the middle
-- [ ] Travaso: the screen pours out of the crease, and drains back into it
+- [x] Travaso: the screen pours out of the crease, and drains back into it
 - [x] A slow close doesn't finish before the phone has actually closed
-- [ ] Flex Mode: stop half-folded over any app and the light leaves within a second or two, and stays away until you open or shut the phone
-- [ ] Shut from Flex Mode: the light finishes the close and arrives on the cover
+- [x] Flex Mode: stop half-folded over any app and the light leaves within a second or two, and stays away until you open or shut the phone
+- [x] Shut from Flex Mode: the light finishes the close and arrives on the cover
 - [x] After any fold nothing is left behind: no frost, blur or tint on either screen
 
 ## The cover's arrival
@@ -32,4 +32,4 @@ Things the emulator can't show, checked by hand on the Galaxy Z Fold 8 Ultra. Of
 
 ## Shapes
 
-- [ ] Cover turned: the stage on the left, Start or Stop in view beneath it, the choices scrolling on the right
+- [x] Cover turned: the stage on the left, Start or Stop in view beneath it, the choices scrolling on the right
