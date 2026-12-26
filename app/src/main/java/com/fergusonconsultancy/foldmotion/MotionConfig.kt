@@ -136,6 +136,16 @@ object MotionConfig {
     fun setFollowRoom(context: android.content.Context, on: Boolean) =
         context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("follow_room", on).apply()
 
+    /**
+     * Chiavistello (26 Dec 2026): the opening plays over the lock screen too. On by default; it
+     * needs Accessibility access, and without it an opening waits for the unlock as before.
+     */
+    fun overLock(context: android.content.Context) =
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("over_lock", true)
+
+    fun setOverLock(context: android.content.Context, on: Boolean) =
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("over_lock", on).apply()
+
     var RIM = Rim.THEME
         private set
 
@@ -391,10 +401,16 @@ object MotionConfig {
      */
     const val ARM_TIMEOUT_MS = 1500L
 
+    /** Opened asleep: how often to look whether the phone has woken. */
+    const val WAKE_CHECK_MS = 16L
+
     /** Opening: longest the reveal holds black waiting for the main screen to report it is lit. */
     const val PANEL_WAIT_MAX_MS = 350L
 
-    /** Opening onto the lock screen: how long to wait for an unlock before skipping the reveal. */
+    /** The same, onto the lock screen (Chiavistello), where the whole phone may be waking. */
+    const val WAKE_PANEL_WAIT_MS = 800L
+
+    /** Opening onto the lock screen without Chiavistello's access: how long to wait for an unlock before skipping the reveal. */
     const val UNLOCK_WAIT_MS = 2500L
 
     /** A closing step this soon after an opening step is the hinge bouncing, not a close. */
