@@ -56,6 +56,9 @@ class MainActivity : Activity(), SensorEventListener {
     private lateinit var overlayRow: Row
     private lateinit var overlayValue: TextView
     private lateinit var backgroundValue: TextView
+    private lateinit var lockValue: TextView
+    private lateinit var lockRow: Row
+    private lateinit var lockSwitch: Row
     private lateinit var actionSlot: LinearLayout
     private lateinit var diagnostics: TextView
     private lateinit var logText: TextView
@@ -127,7 +130,10 @@ class MainActivity : Activity(), SensorEventListener {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
             }.onFailure { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
         }
-        screen.add(Card(this).apply { row(overlayRow); row(backgroundRow) })
+        // Chiavistello (26 Dec 2026): the one access that reaches over the lock screen
+        lockValue = endValue("")
+        lockRow = Row(this, "Draw over the lock screen", "Accessibility access, used only to draw the light", lockValue) { askLock() }
+        screen.add(Card(this).apply { row(overlayRow); row(backgroundRow); row(lockRow) })
 
         // ---- Presets: a matched opening and closing in one tap
         screen.section("Transition", Tier.APP)
@@ -152,6 +158,12 @@ class MainActivity : Activity(), SensorEventListener {
         openingDetail = text("", 13.5f, Kit.MUTED).apply { tag = SECONDARY; setPadding(px(4), px(10), 0, 0) }
         screen.add(openingDetail)
         screen.add(tuningCard(open = true), px(14))
+        lockSwitch = Row(this, "Play on the lock screen", "",
+            Toggle(this, MotionConfig.overLock(this)) { on ->
+                MotionConfig.setOverLock(this, on); refresh()
+                if (on && !LockLight.allowed(this)) askLock()
+            })
+        screen.add(Card(this).apply { row(lockSwitch) }, px(12))
 
         // ---- Closing
         screen.section("Closing", Tier.APP)
@@ -215,6 +227,7 @@ class MainActivity : Activity(), SensorEventListener {
             stage.post { stage.hold(p) }
         }
         // For the emulator walk-through: bring Scatto's card into view, log the motor's report and play each feel
+        if (intent?.getStringExtra("open") == "lock") actionSlot.postDelayed({ askLock() }, 600)
         if (intent?.getStringExtra("open") == "scatto") {
             Haptics.setEnabled(this, true)
             showScatto(animate = false)
@@ -403,6 +416,32 @@ class MainActivity : Activity(), SensorEventListener {
         refresh()
     }
 
+    /**
+     * Chiavistello: what the access is for, said before Android asks, with the two steps and the
+     * way past "Restricted setting", which Android shows for apps installed outside Google Play.
+     */
+    private fun askLock() {
+        Sheet.show(this, "The lock screen") { s ->
+            fun line(t: String, top: Int) = s.body.addView(text(t, 15f, Kit.INK), LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(top) })
+            line("Android draws the lock screen above every app. Accessibility access is the one way to lay the light over your clock and leave the lock as it is.", 4)
+            line("Fold Motion uses it only to draw. It can't read your screen, isn't told what you do, takes no touches and never unlocks the phone. Nothing is stored or sent.", 12)
+            s.body.addView(Card(this).apply {
+                row(Row(this@MainActivity, "1  Turn on Fold Motion", "Accessibility, Installed apps, Fold Motion", endValue("Open  ›", Kit.CHAMPAGNE)) { openAccessibility() })
+                row(Row(this@MainActivity, "2  If it says restricted", "App info, the menu in the corner, Allow restricted settings. Then step 1 again.", endValue("Open  ›", Kit.CHAMPAGNE)) {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                })
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(18); bottomMargin = px(22) })
+        }
+    }
+
+    private fun openAccessibility() {
+        val key = LockLight.component(this).flattenToString()
+        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            // Android's own settings point to the row when they know this key; others ignore it
+            .putExtra(":settings:fragment_args_key", key)
+            .putExtra(":settings:show_fragment_args", Bundle().apply { putString(":settings:fragment_args_key", key) }))
+    }
+
     private fun refresh() {
         val running = FoldMotionService.running
         val overlayOk = Settings.canDrawOverlays(this)
@@ -412,6 +451,19 @@ class MainActivity : Activity(), SensorEventListener {
         overlayValue.setTextColor(if (overlayOk) Kit.MUTED else Kit.CHAMPAGNE)
         backgroundValue.text = if (exempt) "Allowed" else "Allow  ›"
         backgroundValue.setTextColor(if (exempt) Kit.MUTED else Kit.CHAMPAGNE)
+
+        val lockOn = MotionConfig.overLock(this)
+        val lockAllowed = LockLight.allowed(this)
+        // Allowed in Settings but not running: Android drops the service when the app is force stopped
+        val lockStopped = lockAllowed && LockLight.glass == null
+        lockValue.text = when { lockStopped -> "Stopped  ›"; lockAllowed -> "Allowed"; lockOn -> "Allow  ›"; else -> "Not needed" }
+        lockValue.setTextColor(if (lockStopped || (lockOn && !lockAllowed)) Kit.CHAMPAGNE else Kit.MUTED)
+        lockRow.setSub(if (lockStopped) "Switch Fold Motion off and on again in Accessibility" else "Accessibility access, used only to draw the light")
+        lockSwitch.setSub(when {
+            !lockOn -> "Off: an opening onto the lock screen waits for you to unlock"
+            !lockAllowed -> "Waiting for access: see Draw over the lock screen, above"
+            else -> "The light opens onto your clock; the lock stays as it is"
+        })
 
         actionSlot.removeAllViews()
         actionSlot.addView(
@@ -442,6 +494,8 @@ class MainActivity : Activity(), SensorEventListener {
             appendLine("Opening: ${MotionConfig.opening(this@MainActivity).label} (light ${(MotionConfig.openBrightness(this@MainActivity) * 100).toInt()}%, speed ${MotionConfig.openSpeed(this@MainActivity)}x)")
             appendLine("Closing: ${MotionConfig.closing(this@MainActivity).label} (light ${(MotionConfig.closeBrightness(this@MainActivity) * 100).toInt()}%, speed ${MotionConfig.closeSpeed(this@MainActivity)}x)")
             appendLine("Rim ${MotionConfig.RIM.label.lowercase()}, Concentrato ${if (MotionConfig.concentrato(this@MainActivity)) "on" else "off"}")
+            appendLine("Lock screen: ${if (lockOn) "on" else "off"}, access ${if (lockStopped) "allowed but stopped" else if (lockAllowed) "allowed" else "not given"}")
+            appendLine(Status.describeOpenings(this@MainActivity))
             appendLine(Ambient.describe(this@MainActivity))
             appendLine("Starts after a restart: " + if (AutoStart.isEnabled(this@MainActivity)) "on" else "off")
             appendLine("Service last started: ${Status.describe(this@MainActivity, Status.STARTED)}")
@@ -460,6 +514,7 @@ class MainActivity : Activity(), SensorEventListener {
         val DOCTRINE_NOTES = listOf(
             "Two vessels" to "Travaso is Italian for pouring from one vessel into another. The two screens are the vessels and the hinge is the neck between them: your screen is the liquid, poured out of the crease on opening, drained back into it on closing and poured onto the cover. Only Android lets an app draw across both screens and over everything on them, and the meniscus is a GPU shader running at the screen's full rate.",
             "Fold speed" to "Every style reads how fast you folded. Opening, from the hinge passing 90 degrees to One UI switching; closing, from how quickly you usually close. A fast fold keeps only the movement: no sparks, no glow, no bloom. A slow one keeps every detail. Switch it off and every fold gets everything.",
+            "The lock screen" to "Open the phone while it is locked and the same opening plays there: the glass parts onto your clock as it parts onto an app. The light lies above the lock and never takes a touch, so your PIN, face or fingerprint carries on beneath it. Android asks for Accessibility access to draw there; drawing is all it is used for.",
             "What stays hidden" to "The preview's controls stay hidden in the stage until your finger lands on it. Travaso's light colour only appears when Travaso is chosen. The eyebrows and the lines under each title fall away while you fling the page, and the page itself stretches like one surface.",
             "The room's light" to "A real lamp looks different by day and by night, so these do too. In daylight you see the lamp: its housing, its dark lens, the unlit LEDs as dark beads, and crisp light with no bloom. At dusk a halo forms and the unlit beads hold embers. In the dark the housing disappears and only light is left, blooming onto your screen, a little dimmer so it is kind to your eyes. The light sensor is read while the screen is on, so it is ready the moment you fold.",
         )

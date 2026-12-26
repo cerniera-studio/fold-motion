@@ -12,6 +12,8 @@ A fold transition for the Galaxy Z Fold8 Ultra. Three styles, chosen in the app:
 
 **Flex Mode** (23 Dec 2026): a close waits for as long as the phone is still turning on its hinge. Stop half-folded and the screen goes back to the app; nothing plays again until you open or shut it.
 
+**Chiavistello** (26 Dec 2026): opened while locked, the phone plays the opening over the lock screen. Android lets only an accessibility service draw there, so Fold Motion asks for that access and uses it for nothing else (`LockLight.kt`: no events, no reading, no touches). Without it, an opening waits for the unlock as before.
+
 The effect learns your closing speed and fits itself inside it, measures its own frame timing, and restarts itself if the phone kills it.
 
 ## The Kit
@@ -44,5 +46,5 @@ All values live in `MotionConfig.kt`. Change a number, push, and Actions builds 
 ## Limits
 
 - This is an overlay, not a system animation. One UI's own display switch still happens underneath.
-- The overlay cannot draw over the lock screen.
+- Over the lock screen it needs Accessibility access (Chiavistello). The cover's arrival after a close still plays only when unlocked.
 - Untested on hardware at the time of writing.

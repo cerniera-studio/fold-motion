@@ -50,6 +50,22 @@
                 android:value="Fold transition overlay driven by the hinge angle sensor" />
         </service>
 
+        <!-- Chiavistello: the opening over the lock screen. An accessibility service because Android
+             lets nothing else draw there; it reads nothing (res/xml/lock_light.xml) -->
+        <service
+            android:name=".LockLight"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lock_light" />
+        </service>
+
         <service
             android:name=".HealJob"
             android:exported="false"

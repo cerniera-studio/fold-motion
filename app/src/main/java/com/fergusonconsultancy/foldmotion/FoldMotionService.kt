@@ -56,8 +56,11 @@ class FoldMotionService : Service(), SensorEventListener {
 
     private lateinit var windowManager: WindowManager
     private var windowContext: Context? = null
-    private var overlay: FoldOverlayView? = null
-    private lateinit var params: WindowManager.LayoutParams
+    /** Fold Motion's own window, beneath the lock screen. */
+    private var own: Glass? = null
+    /** The window in use: [own], or Chiavistello's above the lock screen. Always [own] at rest. */
+    private var glass: Glass? = null
+    private val overlay: FoldOverlayView? get() = glass?.view
     private var display: Display? = null
 
     private var lastAngle = -1f
@@ -111,6 +114,29 @@ class FoldMotionService : Service(), SensorEventListener {
             finish()
         }
     }
+
+    /**
+     * Chiavistello: One UI switched to the main screen before the phone had woken. The glass is
+     * already black above the lock screen; the reveal waits for the screen, so the light isn't
+     * spent on dark glass. Timed on the clock that runs through sleep: a phone that stays asleep
+     * and is woken later must not find it still waiting.
+     */
+    private var wakeFrom = 0L
+    private val wakeCheck = object : Runnable {
+        override fun run() {
+            if (phase != Phase.ARMED || wakeFrom == 0L) return
+            val waited = SystemClock.elapsedRealtime() - wakeFrom
+            when {
+                waited > MotionConfig.ARM_TIMEOUT_MS -> {
+                    EventLog.add(this@FoldMotionService, "Opened, but the phone stayed asleep: cleared")
+                    finish()
+                }
+                isInteractive() -> { wakeFrom = 0L; startReveal() }
+                else -> mainHandler.postDelayed(this, MotionConfig.WAKE_CHECK_MS)
+            }
+        }
+    }
+
     private var firstRevealFrameLogged = false
     private var releaseDone = false
     private var touchDone = false
@@ -300,11 +326,24 @@ class FoldMotionService : Service(), SensorEventListener {
             if (inner) closeFelt = false
             EventLog.add(this@FoldMotionService, if (inner) "One UI switched to the inner screen" else "One UI switched to the cover")
             recordSwitch(inner)
+            if (inner) Status.countOpening(this@FoldMotionService, lockedNow())
             if (inner) lastInnerSwitchAt = now
             if (inner && phase == Phase.ARMED) {
                 // Reveal straight away; no waiting on the panel, which stalled on 14 Oct
                 switchedAt = now
-                startReveal()
+                if (glass?.overLock == true && !isInteractive()) awaitWake() else startReveal()
+                return
+            }
+            // Asleep, and the switch came before the hinge reported: cover the lock screen while the
+            // glass is still dark, and open onto it as it lights
+            if (inner && MotionConfig.CATCH_UP_REVEAL && phase == Phase.IDLE && !isInteractive() && animScale() > 0f && lockGlass() != null) {
+                EventLog.add(this@FoldMotionService, "Opened asleep, before the hinge reported: covered, waiting to wake")
+                switchedAt = now
+                glass = lockGlass()
+                overlay?.mode = FoldOverlayView.Mode.OPEN
+                overlay?.show(1f)
+                enter(Phase.ARMED)
+                awaitWake()
                 return
             }
             if (inner && catchUpDue()) {
@@ -313,6 +352,7 @@ class FoldMotionService : Service(), SensorEventListener {
                 // Cover and reveal now rather than skip the effect.
                 EventLog.add(this@FoldMotionService, "Switch came before the hinge reported opening: catch-up reveal")
                 switchedAt = now
+                glass = openingGlass()
                 overlay?.mode = FoldOverlayView.Mode.OPEN
                 overlay?.show(1f)
                 enter(Phase.ARMED)
@@ -392,8 +432,9 @@ class FoldMotionService : Service(), SensorEventListener {
         Choreographer.getInstance().removeFrameCallback(frameCallback)
         windowContext?.let { runCatching { it.unregisterComponentCallbacks(displayCallbacks) } }
         runCatching { postureTracker?.removeWindowLayoutInfoListener(postureListener) }
-        overlay?.let { runCatching { windowManager.removeView(it) } }
-        overlay = null
+        own?.let { g -> runCatching { g.windows.removeView(g.view) } }
+        own = null
+        glass = null
         running = false
         super.onDestroy()
     }
@@ -422,7 +463,7 @@ class FoldMotionService : Service(), SensorEventListener {
         // Starts as an invisible 1x1 pixel. It is never hidden: an app with nothing
         // visible on screen stops receiving Android's frame signal (vsync), which
         // is why the effect never ticked while another app was in front.
-        params = WindowManager.LayoutParams(
+        val params = WindowManager.LayoutParams(
             IDLE_SIZE,
             IDLE_SIZE,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -452,10 +493,32 @@ class FoldMotionService : Service(), SensorEventListener {
             postureTracker = tracker
         }.onFailure { EventLog.add(this, "Fold posture unavailable: ${it.javaClass.simpleName}") }
 
-        overlay = FoldOverlayView(ctx).also {
+        val view = FoldOverlayView(ctx).also {
             it.visibility = View.VISIBLE
             windowManager.addView(it, params)
         }
+        own = Glass(view, windowManager, params, overLock = false)
+        glass = own
+    }
+
+    private fun lockedNow(): Boolean = runCatching {
+        getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+    }.getOrDefault(false)
+
+    /** Chiavistello's pane above the lock screen, when it is wanted and Android has allowed it. */
+    private fun lockGlass(): Glass? = if (MotionConfig.overLock(this)) LockLight.glass else null
+
+    /** Where an opening starting now is drawn: above the lock screen when it is showing, or about to. */
+    private fun openingGlass(): Glass? = (if (lockedNow() || !isInteractive()) lockGlass() else null) ?: own
+
+    /** How long a reveal holds for the glass to light. Waking to the lock screen takes longer than a switch. */
+    private fun panelWaitMax() = if (glass?.overLock == true) MotionConfig.WAKE_PANEL_WAIT_MS else MotionConfig.PANEL_WAIT_MAX_MS
+
+    private fun awaitWake() {
+        mainHandler.removeCallbacks(armDeadline)
+        mainHandler.removeCallbacks(wakeCheck)
+        wakeFrom = SystemClock.elapsedRealtime()
+        mainHandler.post(wakeCheck)
     }
 
     /**
@@ -465,16 +528,19 @@ class FoldMotionService : Service(), SensorEventListener {
      * composite but keeps the app on Android's frame schedule.
      */
     private fun setActiveWindow(active: Boolean, touchThrough: Boolean = false) {
-        val view = overlay ?: return
-        if (!::params.isInitialized) return
+        val g = glass ?: return
+        val view = g.view
+        val params = g.params
         // Covering the screen means not letting touches through (27 Nov 2026): Android caps an
         // overlay that has FLAG_NOT_TOUCHABLE at 80% opacity, whatever alpha it asks for (AOSP
         // "Cap alpha to max if SAW + FLAG_NOT_TOUCHABLE"), which left every effect's black
         // see-through. So while an effect covers the screen the window takes touches, briefly,
         // and is drawn fully opaque; touch-through returns with the 80% alpha at the opening's
         // climax (rule 5), between effects, and for the light-only cover arrival
-        val through = touchThrough || overlay?.coverPour == true
-        val alpha = if (active && !through) 1f else MotionConfig.IDLE_WINDOW_ALPHA
+        // Above the lock screen (Chiavistello) Android trusts the window: it is opaque and still
+        // lets every touch through, so the lock is never held up, not even while it is covered
+        val through = touchThrough || overlay?.coverPour == true || g.overLock
+        val alpha = if (active && (g.overLock || !through)) 1f else MotionConfig.IDLE_WINDOW_ALPHA
         val flags = if (active && !through) params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
             else params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         val hz = if (active) display?.supportedModes?.maxOfOrNull { it.refreshRate } ?: 0f else 0f
@@ -495,7 +561,7 @@ class FoldMotionService : Service(), SensorEventListener {
         params.preferredRefreshRate = hz
         params.width = size
         params.height = size
-        runCatching { windowManager.updateViewLayout(view, params) }
+        runCatching { g.windows.updateViewLayout(view, params) }
     }
 
     /** The longest side of any panel this display can show, so one window covers both screens. */
@@ -602,6 +668,7 @@ class FoldMotionService : Service(), SensorEventListener {
         when {
             // Opening from the cover: black out now, so the main screen is covered when it lights
             phase == Phase.IDLE && !innerNow && !closing && scale > 0f -> {
+                glass = openingGlass()
                 overlay?.mode = FoldOverlayView.Mode.OPEN
                 overlay?.show(1f)
                 enter(Phase.ARMED)
@@ -702,8 +769,13 @@ class FoldMotionService : Service(), SensorEventListener {
     /** Diagnostics (27 Nov 2026): the window's real state, for when the black fails to cover. */
     private fun logWindow(label: String) {
         val v = overlay ?: return
+        val params = glass?.params ?: return
         val loc = IntArray(2).also { runCatching { v.getLocationOnScreen(it) } }
-        val touch = if (params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE != 0) "touch-through (Android caps at 80%)" else "opaque"
+        val touch = when {
+            params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0 -> "opaque"
+            glass?.overLock == true -> "touch-through, above the lock"
+            else -> "touch-through (Android caps at 80%)"
+        }
         EventLog.add(this, "Window $label: alpha ${"%.2f".format(params.alpha)} $touch, view ${v.width}x${v.height} at ${loc[0]},${loc[1]}, " +
             "shown ${v.isShown}, attached ${v.isAttachedToWindow}, display ${v.display?.displayId ?: -1} state ${v.display?.state ?: -1}")
     }
@@ -840,10 +912,22 @@ class FoldMotionService : Service(), SensorEventListener {
         java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY).let { hr -> overlay?.setLight(hr, Ambient.darkness(this, hr)) }
         // The lock screen sits above every app overlay, so a reveal played now would be
         // hidden behind it. Hold the cover and play the reveal the moment it unlocks.
-        val locked = runCatching {
-            getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
-        }.getOrDefault(false)
-        if (!afterUnlock && locked) {
+        // Chiavistello (26 Dec 2026): with Accessibility access the light lies above the lock
+        // screen instead, and plays at once
+        val locked = lockedNow()
+        if (!afterUnlock && locked && glass?.overLock != true) lockGlass()?.let { above ->
+            // Locked since the cover was blacked out: the black moves up before it leaves below
+            val below = glass
+            glass = above
+            above.view.mode = FoldOverlayView.Mode.OPEN
+            above.view.show(1f)
+            setActiveWindow(true)
+            glass = below
+            overlay?.clearAll()
+            setActiveWindow(false)
+            glass = above
+        }
+        if (!afterUnlock && locked && glass?.overLock != true) {
             tellTaskbar("covering")
             phase = Phase.AWAIT_UNLOCK
             phaseAt = SystemClock.uptimeMillis()
@@ -885,8 +969,9 @@ class FoldMotionService : Service(), SensorEventListener {
         Choreographer.getInstance().postFrameCallback(frameCallback)
         ticking = true
         mainHandler.removeCallbacks(revealDeadline)
-        mainHandler.postDelayed(revealDeadline, revealMs.toLong() + MotionConfig.REVEAL_GRACE_MS + MotionConfig.PANEL_WAIT_MAX_MS)
-        EventLog.add(this, "Revealing (display state ${display?.state ?: -1})")
+        mainHandler.postDelayed(revealDeadline, revealMs.toLong() + MotionConfig.REVEAL_GRACE_MS + panelWaitMax())
+        val where = when { glass?.overLock != true -> ""; locked -> " over the lock screen"; else -> " above, already unlocked" }
+        EventLog.add(this, "Revealing$where (display state ${display?.state ?: -1})")
     }
 
     /** Maps slowness (0 fast, 1 slow) to how much detail the transition keeps. */
@@ -999,7 +1084,7 @@ class FoldMotionService : Service(), SensorEventListener {
                     // Hold black until the main screen reports it is lit, so the reveal is
                     // not spent on a panel that is still powering up (capped, never stuck)
                     val waited = SystemClock.uptimeMillis() - panelWaitFrom
-                    if (display?.state == Display.STATE_ON || waited >= MotionConfig.PANEL_WAIT_MAX_MS) {
+                    if (display?.state == Display.STATE_ON || waited >= panelWaitMax()) {
                         panelLit = true
                         if (waited > 30) EventLog.add(this, "Main screen lit after ${waited}ms: reveal starts")
                         phaseAt = SystemClock.uptimeMillis()
@@ -1097,9 +1182,12 @@ class FoldMotionService : Service(), SensorEventListener {
         mainHandler.removeCallbacks(revealDeadline)
         mainHandler.removeCallbacks(armDeadline)
         mainHandler.removeCallbacks(unlockDeadline)
+        mainHandler.removeCallbacks(wakeCheck)
+        wakeFrom = 0L
         overlay?.coverPour = false
         overlay?.clearAll()
         setActiveWindow(false)
+        glass = own
     }
 
     private fun recordSwitch(toInner: Boolean) {

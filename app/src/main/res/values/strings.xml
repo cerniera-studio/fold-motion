@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Fold Motion</string>
+    <string name="lock_light_description">Plays your opening over the lock screen when you unfold the phone. Android lets an app draw there only with this access, and drawing is all it is used for. It can\'t read your screen, is told nothing about what you do, takes no touches, never unlocks the phone, and stores and sends nothing.</string>
 </resources>

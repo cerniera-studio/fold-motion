@@ -1,0 +1,67 @@
+name: Lock test
+
+# Chiavistello: the opening over the lock screen, on the same emulated foldable with a PIN set. See
+# .github/lock.sh. Its run number is not the build he installs. Set up as the Flex test.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: android16, api: 36, gpu: guest }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build debug APK
+        run: gradle testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Launch on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          profile: pixel_fold
+          # The hinge, as a foldable's own emulator describes it: the crease down the middle of the open screen
+          pre-emulator-launch-script: |
+            F=$(ls -d "${ANDROID_AVD_HOME:-$HOME/.android/avd}"/*.avd | head -1)/config.ini; sed -i '/^hw.sensor.hinge/d;/^hw.sensor.posture/d;/^hw.keyboard.lid/d' "$F"; printf '%s\n' hw.lcd.width=2208 hw.lcd.height=1840 hw.lcd.density=420 hw.keyboard.lid=yes hw.sensor.hinge=yes hw.sensor.hinge.count=1 hw.sensor.hinge.type=1 hw.sensor.hinge.sub_type=1 hw.sensor.hinge.ranges=0-180 hw.sensor.hinge.defaults=180 hw.sensor.hinge.areas=1080-0-0-1840 hw.sensor.posture_list=1,2,3 'hw.sensor.hinge_angles_posture_definitions=0-30, 30-150, 150-180' >> "$F"; mkdir -p shots; cp "$F" shots/avd.txt
+          arch: x86_64
+          ram-size: 4096M
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: false
+          script: bash .github/lock.sh
+
+      - name: Publish screenshots to a screens branch
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          git init -q -b screens-lock-${{ matrix.name }}
+          git config user.name "Fold Motion lock test"; git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Screens from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" screens-lock-${{ matrix.name }}

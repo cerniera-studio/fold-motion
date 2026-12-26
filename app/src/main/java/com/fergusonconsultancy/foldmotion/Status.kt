@@ -43,6 +43,23 @@ object Status {
         else "Self-healing restarts: $n, last ${describe(context, HEALED)}"
     }
 
+    /** Chiavistello: how often the phone is opened onto the lock screen. Counts only, kept on the phone. */
+    fun countOpening(context: Context, locked: Boolean) {
+        val p = prefs(context)
+        p.edit().apply {
+            if (!p.contains("openings_since")) putLong("openings_since", System.currentTimeMillis())
+            putInt("openings", p.getInt("openings", 0) + 1)
+            if (locked) putInt("openings_locked", p.getInt("openings_locked", 0) + 1)
+        }.apply()
+    }
+
+    fun describeOpenings(context: Context): String {
+        val p = prefs(context)
+        val n = p.getInt("openings", 0)
+        if (n == 0) return "Openings: none counted yet"
+        return "Openings: $n, ${p.getInt("openings_locked", 0)} onto the lock screen, since ${describe(context, "openings_since")}"
+    }
+
     /** completedPercent is 100 if the effect finished, lower if the screen switch cut it off. */
     fun saveRun(context: Context, r: FrameStats.Result, effectMs: Int, completedPercent: Int) {
         prefs(context).edit()
