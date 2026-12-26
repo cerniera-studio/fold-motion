@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">2765</string>
+    <int name="run_dropped" value="135" />
+    <int name="run_effect_ms" value="2458" />
+    <int name="run_completed" value="99" />
+    <boolean name="auto_start" value="true" />
+    <int name="run_frames" value="10" />
+    <long name="switch_closing_ms" value="562" />
+    <string name="opening_effect">FANALE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE</string>
+    <string name="event_log">17:59:40  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;17:59:40  Fold started (posture), an effect is already running&#10;17:59:40  Slower close than usual: waiting for the hinge (90°)&#10;17:59:40  Window as the wait begins: alpha 1.00 opaque, view 2208x1756 at 0,0, shown true, attached true, display 0 state 2&#10;17:59:44  Flex Mode 4188ms in, still moving but not shut (turned 15.8° in 450ms): screen given back&#10;17:59:45  Hinge 90° to 180°, opening, main screen already showing&#10;17:59:47  Hinge 180° to 90°, closing on the inner screen: PLAYED&#10;17:59:47  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;17:59:47  Fold started (posture), an effect is already running&#10;17:59:48  Slower close than usual: waiting for the hinge (90°)&#10;17:59:48  Window as the wait begins: alpha 1.00 opaque, view 2208x1756 at 0,0, shown true, attached true, display 0 state 2&#10;17:59:50  Hinge 90° to 0°, still closing, effect already playing&#10;17:59:50  Hinge reported closed 2328ms in, after a slow close: finale now&#10;17:59:50  Overlay check: attached yes, window visible, size 2208x1756, drew 10 of 10 frames&#10;17:59:50  One UI switched to the cover&#10;17:59:50  Cover locked: no arrival onto it</string>
+    <long name="last_played_at" value="1798307987831" />
+    <int name="run_fps" value="4" />
+    <string name="closing_effect">FANALE</string>
+    <long name="service_started_at" value="1798307968668" />
+</map>

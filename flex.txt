@@ -1,0 +1,15 @@
+::notice::flex FANALE: the close plays as the phone leaves flat
+::notice::flex FANALE: held half-folded, the screen is back about 1221ms on
+::notice::flex FANALE: shut from half-folded, nothing left behind
+::notice::flex TRAVASO: the close plays as the phone leaves flat
+::notice::flex TRAVASO: held half-folded, the screen is back about 626ms on
+::notice::flex TRAVASO: shut from half-folded, nothing left behind
+::notice::flex CIRCUITO: the close plays as the phone leaves flat
+::notice::flex CIRCUITO: held half-folded, the screen is back about 1498ms on
+::notice::flex CIRCUITO: shut from half-folded, nothing left behind
+::notice::flex FANALE_REVERSE: the close plays as the phone leaves flat
+::notice::flex FANALE_REVERSE: held half-folded, the screen is back about 1197ms on
+::notice::flex FANALE_REVERSE: shut from half-folded, nothing left behind
+::notice::flex slow close, still turning: the light waits
+::notice::flex stopped part-way: the screen is back about 268ms on
+::notice::flex slow close: the finale waits for shut

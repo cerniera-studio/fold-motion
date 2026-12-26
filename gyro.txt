@@ -1,0 +1,82 @@
+gyroscope = 0:0.6:0
+OK
+0x00000001) Goldfish 3-axis Gyroscope | The Android Open Source Project | ver: 1 | type: android.sensor.gyroscope(4) | perm: n/a | flags: 0x00000050
+	continuous | minRate=2.00Hz | maxRate=100.00Hz | no batching | non-wakeUp | data-injection, has-additional-info, 
+0x00000002) Goldfish 3-axis Magnetic field sensor | The Android Open Source Project | ver: 1 | type: android.sensor.magnetic_field(2) | perm: n/a | flags: 0x00000010
+	continuous | minRate=2.00Hz | maxRate=100.00Hz | no batching | non-wakeUp | data-injection, 
+0x00000003) Goldfish Orientation sensor | The Android Open Source Project | ver: 1 | type: android.sensor.orientation(3) | perm: n/a | flags: 0x00000010
+	continuous | minRate=2.00Hz | maxRate=100.00Hz | no batching | non-wakeUp | data-injection, 
+0x00000004) Goldfish Ambient Temperature sensor | The Android Open Source Project | ver: 1 | type: android.sensor.ambient_temperature(13) | perm: n/a | flags: 0x00000012
+	on-change | maxDelay=0us | minDelay=0us | no batching | non-wakeUp | data-injection, 
+0x00000005) Goldfish Proximity sensor | The Android Open Source Project | ver: 1 | type: android.sensor.proximity(8) | perm: n/a | flags: 0x00000013
+--
+0x0000000a) Goldfish 3-axis Gyroscope (uncalibrated) | The Android Open Source Project | ver: 1 | type: android.sensor.gyroscope_uncalibrated(16) | perm: n/a | flags: 0x00000010
+	continuous | minRate=2.00Hz | maxRate=100.00Hz | no batching | non-wakeUp | data-injection, 
+0x0000000b) Goldfish hinge sensor0 (in degrees) | The Android Open Source Project | ver: 1 | type: android.sensor.hinge_angle(36) | perm: n/a | flags: 0x00000013
+	on-change | maxDelay=0us | minDelay=0us | no batching | wakeUp | data-injection, 
+0x00000011) Goldfish 3-axis Accelerometer Uncalibrated | The Android Open Source Project | ver: 1 | type: android.sensor.accelerometer_uncalibrated(35) | perm: n/a | flags: 0x00000050
+	continuous | minRate=2.00Hz | maxRate=100.00Hz | no batching | non-wakeUp | data-injection, has-additional-info, 
+0x5f636779) Corrected Gyroscope Sensor | AOSP            | ver: 1 | type: android.sensor.gyroscope(4) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=100.00Hz | no batching | non-wakeUp | 
+0x5f676172) Game Rotation Vector Sensor | AOSP            | ver: 3 | type: android.sensor.game_rotation_vector(15) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=100.00Hz | no batching | non-wakeUp | 
+0x5f676273) Gyroscope Bias (debug)    | AOSP            | ver: 1 | type: android.sensor.accelerometer(1) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=100.00Hz | no batching | non-wakeUp | 
+0x5f67656f) GeoMag Rotation Vector Sensor | AOSP            | ver: 3 | type: android.sensor.geomagnetic_rotation_vector(20) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=100.00Hz | no batching | non-wakeUp | 
+0x5f677276) Gravity Sensor            | AOSP            | ver: 3 | type: android.sensor.gravity(9) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=100.00Hz | no batching | non-wakeUp | 
+0x5f6c696e) Linear Acceleration Sensor | AOSP            | ver: 3 | type: android.sensor.linear_acceleration(10) | perm: n/a | flags: 0x00000000
+	continuous | maxDelay=0us | maxRate=100.00Hz | no batching | non-wakeUp | 
+0x5f726f76) Rotation Vector Sensor    | AOSP            | ver: 3 | type: android.sensor.rotation_vector(11) | perm: n/a | flags: 0x00000000
+--
+Goldfish 3-axis Gyroscope (uncalibrated): last 10 events
+	 1 (ts=256.479679119, wall=17:58:30.725) 0.00, 0.00, 0.00, 0.00, -0.00, -0.00, 
+	 2 (ts=256.484679119, wall=17:58:30.730) 0.00, 0.00, 0.00, 0.00, -0.00, 0.00, 
+	 3 (ts=256.489679119, wall=17:58:30.741) 0.00, 0.00, 0.00, -0.00, -0.00, -0.00, 
+	 4 (ts=256.494679119, wall=17:58:30.741) 0.00, 0.00, 0.00, -0.00, -0.00, -0.00, 
+	 5 (ts=256.499679119, wall=17:58:30.746) 0.00, 0.00, 0.00, -0.00, -0.00, -0.00, 
+	 6 (ts=256.504679119, wall=17:58:30.751) 0.00, 0.00, 0.00, -0.00, -0.00, 0.00, 
+	 7 (ts=256.509679119, wall=17:58:30.756) 0.00, 0.00, 0.00, -0.00, -0.00, 0.00, 
+	 8 (ts=256.514679119, wall=17:58:30.761) 0.00, 0.00, 0.00, -0.00, -0.00, 0.00, 
+--
+Goldfish 3-axis Gyroscope: last 10 events
+	 1 (ts=327.933075931, wall=17:59:42.183) 0.00, 0.60, 0.00, 
+	 2 (ts=327.953075931, wall=17:59:42.199) 0.00, 0.60, 0.00, 
+	 3 (ts=327.973075931, wall=17:59:42.219) 0.00, 0.60, 0.00, 
+	 4 (ts=327.993075931, wall=17:59:42.239) 0.00, 0.60, 0.00, 
+	 5 (ts=328.013075931, wall=17:59:42.259) 0.00, 0.60, 0.00, 
+	 6 (ts=328.033075931, wall=17:59:42.279) 0.00, 0.60, 0.00, 
+	 7 (ts=328.053075931, wall=17:59:42.299) 0.00, 0.60, 0.00, 
+	 8 (ts=328.073075931, wall=17:59:42.319) 0.00, 0.60, 0.00, 
+--
+Goldfish 3-axis Gyroscope (handle=0x00000001, connections=1)
+Goldfish Light sensor (handle=0x00000006, connections=1)
+Goldfish hinge sensor0 (in degrees) (handle=0x0000000b, connections=2)
+Socket Buffer size = 39 events
+WakeLock Status: not held 
+Mode : NORMAL
+Sensor Privacy: disabled
+6 open event connections
+Connection Number: 0 
+--
+	 Goldfish 3-axis Gyroscope 0x00000001 | first flush pending: false | pending flush events 0 
+Connection Number: 5 
+	Operating Mode: NORMAL
+	 com.android.server.power.FaceDownDetector | WakeLockRefCount 0 | uid 1000 | cache size 0 | max cache size 984 | has sensor access: true
+	 Goldfish 3-axis Accelerometer 0x00000000 | first flush pending: false | pending flush events 0 
+0 open direct connections
+Previous Registrations:
+17:59:40 + 0x00000001 pid= 6185 uid=10216 samplingPeriod=   20000us batchingPeriod=       0us result=OK (sensor, package): (Goldfish 3-axis Gyroscope  , com.fergusonconsultancy.foldmotion.HingeTurn)
+17:59:35 - 0x0000000b pid= 6185 uid=10216 samplingPeriod=   N/A  us batchingPeriod=   N/A  us result=OK (sensor, package): (Goldfish hinge sensor0 (in degrees), com.fergusonconsultancy.foldmotion.MainActivity)
+17:59:28 + 0x00000006 pid= 6185 uid=10216 samplingPeriod=  200000us batchingPeriod=       0us result=OK (sensor, package): (Goldfish Light sensor      , com.fergusonconsultancy.foldmotion.Ambient)
+17:59:28 + 0x0000000b pid= 6185 uid=10216 samplingPeriod=   20000us batchingPeriod=       0us result=OK (sensor, package): (Goldfish hinge sensor0 (in degrees), com.fergusonconsultancy.foldmotion.FoldMotionService)
+17:59:27 + 0x0000000b pid= 6185 uid=10216 samplingPeriod=   66667us batchingPeriod=       0us result=OK (sensor, package): (Goldfish hinge sensor0 (in degrees), com.fergusonconsultancy.foldmotion.MainActivity)
+17:59:20 + 0x00000006 pid= 6118 uid=10216 samplingPeriod=  200000us batchingPeriod=       0us result=OK (sensor, package): (Goldfish Light sensor      , com.fergusonconsultancy.foldmotion.Ambient)
+17:59:20 + 0x0000000b pid= 6118 uid=10216 samplingPeriod=   20000us batchingPeriod=       0us result=OK (sensor, package): (Goldfish hinge sensor0 (in degrees), com.fergusonconsultancy.foldmotion.FoldMotionService)
+17:59:19 + 0x0000000b pid= 6118 uid=10216 samplingPeriod=   66667us batchingPeriod=       0us result=OK (sensor, package): (Goldfish hinge sensor0 (in degrees), com.fergusonconsultancy.foldmotion.MainActivity)
+17:59:15 - 0x00000005 pid= 1013 uid=10184 samplingPeriod=   N/A  us batchingPeriod=   N/A  us result=OK (sensor, package): (Goldfish Proximity sensor  , com.android.systemui.util.sensors.ThresholdSensorImpl$1)
+--
+17:59:02 - 0x00000001 pid= 5905 uid=10216 samplingPeriod=   N/A  us batchingPeriod=   N/A  us result=OK (sensor, package): (Goldfish 3-axis Gyroscope  , com.fergusonconsultancy.foldmotion.HingeTurn)
+17:59:02 + 0x00000001 pid= 5905 uid=10216 samplingPeriod=   20000us batchingPeriod=       0us result=OK (sensor, package): (Goldfish 3-axis Gyroscope  , com.fergusonconsultancy.foldmotion.HingeTurn)
+17:58:57 - 0x0000000b pid= 5905 uid=10216 samplingPeriod=   N/A  us batchingPeriod=   N/A  us result=OK (sensor, package): (Goldfish hinge sensor0 (in degrees), com.fergusonconsultancy.foldmotion.MainActivity)

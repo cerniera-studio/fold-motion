@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="opening_effect">FANALE</string>
+    <string name="style">FANALE</string>
+    <string name="event_log">17:59:28  Service started (hinge sensors: wake-up yes, plain no)&#10;17:59:40  Hinge 180° to 90°, closing on the inner screen: PLAYED&#10;17:59:40  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;17:59:40  Fold started (posture), an effect is already running&#10;17:59:40  Slower close than usual: waiting for the hinge (90°)&#10;17:59:40  Window as the wait begins: alpha 1.00 opaque, view 2208x1756 at 0,0, shown true, attached true, display 0 state 2</string>
+    <long name="last_played_at" value="1798307980117" />
+    <string name="closing_effect">FANALE</string>
+    <long name="service_started_at" value="1798307968668" />
+    <boolean name="auto_start" value="true" />
+</map>

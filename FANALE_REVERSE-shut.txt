@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="switch_closing_ms" value="195" />
+    <string name="opening_effect">FANALE_REVERSE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE_REVERSE</string>
+    <string name="event_log">17:58:51  Service started (hinge sensors: wake-up yes, plain no)&#10;17:59:02  Hinge 180° to 90°, closing on the inner screen: PLAYED&#10;17:59:02  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;17:59:02  Fold started (posture), an effect is already running&#10;17:59:02  Slower close than usual: waiting for the hinge (90°)&#10;17:59:02  Window as the wait begins: alpha 1.00 opaque, view 2208x1756 at 0,0, shown true, attached true, display 0 state 2&#10;17:59:02  Flex Mode 632ms in, the phone has stopped half-folded (turned 0.0° in 450ms): screen given back&#10;17:59:04  Hinge 90° to 100°, opening, main screen already showing&#10;17:59:05  Hinge 100° to 85°, hinge bounced while opening: ignored&#10;17:59:05  Hinge 85° to 95°, opening, main screen already showing&#10;17:59:06  Hinge 95° to 0°, hinge bounced while opening: ignored&#10;17:59:06  One UI switched to the cover&#10;17:59:06  Cover locked: no arrival onto it</string>
+    <long name="last_played_at" value="1798307942061" />
+    <string name="closing_effect">FANALE_REVERSE</string>
+    <long name="service_started_at" value="1798307931822" />
+    <boolean name="auto_start" value="true" />
+</map>
