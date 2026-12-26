@@ -65,8 +65,8 @@ grep -q "Revealing over the lock screen" shots/asleep-log.txt && note "asleep: o
 # A swipe during the light reaches the lock beneath it. Android's log is the witness: its PIN pad is
 # hidden from screenshots (they come out black), and this emulator is too slow to time a PIN by.
 start FANALE_REVERSE 12 on; shut_locked awake touch; hinge 180; sleep 1.5; adb logcat -c
-adb shell input swipe 1100 1500 1100 300 150
-for i in $(seq 1 12); do adb logcat -d | grep -q "Bouncer is showing" && break; sleep 0.4; done
+# At 2 frames a second the lock screen can drop a swipe, so up to four; were the glass taking touches, none would land
+for i in 1 2 3 4; do adb shell input swipe 1100 1500 1100 300 $((i*150)); sleep 1.2; adb logcat -d | grep -q "Bouncer is showing" && break; done
 if adb logcat -d | grep -q "Bouncer is showing"; then
   [ "$(size FoldMotionLockLight)" = covering ] && note "touch: a swipe during the light brings up the PIN beneath it" || fail "touch: the light was over before the swipe landed, so the test says nothing"
 else fail "touch: a swipe during the light never reached the lock"; fi
@@ -84,23 +84,25 @@ locked && fail "mid-light: still locked" || note "mid-light: unlocked beneath th
 grep -q "Reveal done" shots/mid-log.txt || fail "mid-light: the opening never finished"
 [ "$(size FoldMotionLockLight)" = rest ] || fail "mid-light: the light stayed"
 
-# With no lock at all the opening is where it always was, or above when the phone was asleep; either way it plays
-adb shell locksettings set-disabled true
-start FANALE_REVERSE 1 on; hinge 0; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 2; hinge 180; sleep 5; log > shots/unlocked-log.txt
+# Unlocked on the cover first, the opening is where it always was. The emulator locks as it shuts, so
+# the cover is woken and unlocked before opening, as he does
+start FANALE_REVERSE 1 on; hinge 0; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 3
+locked && fail "unlocked: the cover never unlocked, so the test says nothing"
+hinge 180; sleep 5; log > shots/unlocked-log.txt
 grep -q "over the lock screen (display" shots/unlocked-log.txt && fail "unlocked: took itself for locked"
 grep -q "Revealing (display" shots/unlocked-log.txt && grep -q "Reveal done" shots/unlocked-log.txt && note "unlocked: the opening plays in its own window, as before" || fail "unlocked: no ordinary opening"
 [ "$(size FoldMotionLockLight)$(size FoldMotionOverlay)" = restrest ] || fail "unlocked: something stayed"
 
 # The settings on the cover, both ways round: the switch, the access and its sheet
-access off; hinge 0; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 1
+access off; hinge 0; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 2
 for r in 0 1; do
   adb shell settings put system user_rotation $r; sleep 2; adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity --es open lock >/dev/null; sleep 4; shot cover-$r-sheet
   adb shell input keyevent KEYCODE_HOME; adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 4
   read W H < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' '); [ $r = 1 ] && { T=$W; W=$H; H=$T; }
-  for n in 1 2 3; do adb shell input swipe $((W*3/4)) $((H*4/5)) $((W*3/4)) $((H/4)) 900; sleep 1.5; shot cover-$r-settings-$n; done
+  for n in 1 2 3 4; do adb shell input swipe $((W*3/4)) $((H*4/5)) $((W*3/4)) $((H/4)) 900; sleep 1.5; shot cover-$r-settings-$n; done
 done
 adb shell settings put system user_rotation 0
-adb shell locksettings set-disabled false; adb shell locksettings set-pin 1234; NOPIN=
+adb shell locksettings set-pin 1234; NOPIN=
 
 # Without the access: as before, the opening waits for the unlock
 start FANALE_REVERSE 1 off; shut_locked awake no-access; hinge 180; sleep 6; log > shots/no-access-log.txt
