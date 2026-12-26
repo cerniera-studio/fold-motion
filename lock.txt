@@ -1,0 +1,18 @@
+::notice::lock FANALE_REVERSE: still locked while the light plays
+::notice::lock FANALE_REVERSE: the opening plays over the lock screen
+::notice::lock FANALE_REVERSE: nothing left behind
+::notice::lock FANALE: still locked while the light plays
+::notice::lock FANALE: the opening plays over the lock screen
+::notice::lock FANALE: nothing left behind
+::notice::lock CIRCUITO: still locked while the light plays
+::notice::lock CIRCUITO: the opening plays over the lock screen
+::notice::lock CIRCUITO: nothing left behind
+::notice::lock TRAVASO: still locked while the light plays
+::notice::lock TRAVASO: the opening plays over the lock screen
+::notice::lock TRAVASO: nothing left behind
+::notice::lock asleep: opens onto the lock screen with the light
+::notice::lock touch: a swipe during the light brings up the PIN beneath it
+::notice::lock touch: the PIN opens the phone as ever
+::notice::lock mid-light: unlocked beneath the light, which played to its end
+::notice::lock unlocked: the opening plays in its own window, as before
+::notice::lock no access: waits for the unlock, as before

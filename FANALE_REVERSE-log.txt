@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">2407</string>
+    <int name="run_dropped" value="7" />
+    <int name="run_effect_ms" value="4380" />
+    <float name="switch_opening_deg" value="90.0" />
+    <int name="run_completed" value="58" />
+    <int name="openings_locked" value="1" />
+    <int name="openings" value="1" />
+    <boolean name="auto_start" value="true" />
+    <long name="openings_since" value="1798307955545" />
+    <int name="run_frames" value="3" />
+    <long name="switch_closing_ms" value="3298" />
+    <string name="opening_effect">FANALE_REVERSE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE_REVERSE</string>
+    <string name="event_log">17:59:01  Hinge 180° to 0°, closing on the inner screen: PLAYED&#10;17:59:01  Closing planned: build-up 3600ms, finale 780ms, still learning your switch timing&#10;17:59:03  WARNING: Android delivered no animation frames in 250ms&#10;17:59:03  Scatto: close felt at the switch&#10;17:59:04  Overlay check: attached yes, window visible, size 2208x1756, drew 3 of 3 frames&#10;17:59:04  One UI switched to the cover&#10;17:59:04  Cover off: no arrival onto it&#10;17:59:11  Screen off (still listening for the hinge)&#10;17:59:12  Screen on&#10;17:59:15  Hinge 0° to 90°, opening on the cover: ARMED, reveal to follow&#10;17:59:15  One UI switched to the inner screen&#10;17:59:15  Concentrato: opened in 342ms, detail 66%&#10;17:59:15  Revealing over the lock screen (display state 2)&#10;17:59:15  Hinge 90° to 180°, opening, main screen already showing&#10;17:59:15  First reveal frame 198ms after the switch&#10;17:59:22  Reveal done: drew 12 of 13 frames, 2fps, 180 dropped</string>
+    <long name="last_played_at" value="1798307955557" />
+    <int name="run_fps" value="1" />
+    <string name="closing_effect">FANALE_REVERSE</string>
+    <long name="service_started_at" value="1798307923594" />
+    <long name="switch_opening_ms" value="388" />
+</map>

@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">1182</string>
+    <float name="switch_opening_deg" value="180.0" />
+    <int name="openings_locked" value="1" />
+    <int name="openings" value="1" />
+    <boolean name="auto_start" value="true" />
+    <long name="openings_since" value="1798308349173" />
+    <long name="switch_closing_ms" value="1198" />
+    <string name="opening_effect">FANALE_REVERSE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE_REVERSE</string>
+    <string name="event_log">18:05:23  Service started (hinge sensors: wake-up yes, plain no)&#10;18:05:33  Lock screen access on: openings can play over the lock screen&#10;18:05:39  Hinge 180° to 0°, closing on the inner screen: PLAYED&#10;18:05:39  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;18:05:40  WARNING: Android delivered no animation frames in 250ms&#10;18:05:40  Overlay check: attached yes, window visible, size 2208x1756, drew 1 of 0 frames&#10;18:05:40  One UI switched to the cover&#10;18:05:40  Cover locked: no arrival onto it&#10;18:05:45  Screen off (still listening for the hinge)&#10;18:05:48  Hinge 0° to 180°, opening on the cover: ARMED, reveal to follow&#10;18:05:49  Screen on&#10;18:05:49  One UI switched to the inner screen&#10;18:05:49  Concentrato: opened in 145ms, detail 25%&#10;18:05:49  Revealing over the lock screen (display state 2)&#10;18:05:50  Reveal done: drew 5 of 6 frames, 4fps, 31 dropped</string>
+    <long name="last_played_at" value="1798308349178" />
+    <string name="closing_effect">FANALE_REVERSE</string>
+    <long name="service_started_at" value="1798308323881" />
+    <long name="switch_opening_ms" value="198" />
+</map>

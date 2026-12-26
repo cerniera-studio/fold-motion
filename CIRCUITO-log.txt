@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">684</string>
+    <float name="switch_opening_deg" value="90.0" />
+    <int name="openings_locked" value="1" />
+    <int name="openings" value="1" />
+    <boolean name="auto_start" value="true" />
+    <long name="openings_since" value="1798308155117" />
+    <long name="switch_closing_ms" value="729" />
+    <string name="opening_effect">CIRCUITO</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">CIRCUITO</string>
+    <string name="event_log">18:02:15  Lock screen access on: openings can play over the lock screen&#10;18:02:21  Hinge 180° to 0°, closing on the inner screen: PLAYED&#10;18:02:21  Closing planned: build-up 3600ms, finale 780ms, still learning your switch timing&#10;18:02:21  WARNING: Android delivered no animation frames in 250ms&#10;18:02:21  Scatto: close felt at the switch&#10;18:02:21  Overlay check: attached yes, window visible, size 2208x1756, drew 2 of 0 frames&#10;18:02:21  One UI switched to the cover&#10;18:02:22  Cover locked: no arrival onto it&#10;18:02:30  Screen off (still listening for the hinge)&#10;18:02:32  Screen on&#10;18:02:34  Hinge 0° to 90°, opening on the cover: ARMED, reveal to follow&#10;18:02:35  One UI switched to the inner screen&#10;18:02:35  Concentrato: opened in 309ms, detail 56%&#10;18:02:35  Revealing over the lock screen (display state 2)&#10;18:02:35  Hinge 90° to 180°, opening, main screen already showing&#10;18:02:41  Reveal done: drew 11 of 12 frames, 2fps, 65 dropped</string>
+    <long name="last_played_at" value="1798308155142" />
+    <string name="closing_effect">CIRCUITO</string>
+    <long name="service_started_at" value="1798308124567" />
+    <long name="switch_opening_ms" value="327" />
+</map>
