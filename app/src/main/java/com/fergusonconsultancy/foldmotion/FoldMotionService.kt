@@ -69,6 +69,7 @@ class FoldMotionService : Service(), SensorEventListener {
     private var handingOver = false
     /** Counts the hand-overs, so proof that comes late never brings down a later curtain. */
     private var handOverId = 0
+    private var lastCoverAt = 0L
     /** When the main screen was first seen lit during this opening; 0 while it is dark. */
     private var litAt = 0L
     private var litFrames = 0
@@ -301,10 +302,11 @@ class FoldMotionService : Service(), SensorEventListener {
                 // on change (three positions), so the cost is negligible.
                 Intent.ACTION_SCREEN_OFF -> {
                     Ambient.stop(sensorManager)
-                    if (phase != Phase.ARMED && phase != Phase.AWAIT_UNLOCK) finish()
+                    // Heard late, after the phone has woken again, it must not cut an opening short
+                    if (phase != Phase.ARMED && phase != Phase.AWAIT_UNLOCK && !isInteractive()) finish()
                     EventLog.add(context, "Screen off (still listening for the hinge)")
                 }
-                Intent.ACTION_SCREEN_ON -> { startListening(); Ambient.start(sensorManager); EventLog.add(context, "Screen on") }
+                Intent.ACTION_SCREEN_ON -> { startListening(); if (phase == Phase.IDLE) setCurtain(); Ambient.start(sensorManager); EventLog.add(context, "Screen on") }
                 Intent.ACTION_USER_PRESENT -> {
                     if (phase == Phase.AWAIT_UNLOCK) {
                         EventLog.add(context, "Unlocked: reveal starts now")
@@ -359,6 +361,9 @@ class FoldMotionService : Service(), SensorEventListener {
             if (inner) closeFelt = false
             EventLog.add(this@FoldMotionService, if (inner) "One UI switched to the inner screen" + (if (curtain.up) ", already covered" else ", not covered beforehand") else "One UI switched to the cover")
             recordSwitch(inner)
+            if (inner && !curtain.up && animScale() > 0f) Status.uncleanOpening(this@FoldMotionService,
+                "no black was waiting (${phase.name.lowercase()}, ${if (lastCoverAt > 0L) "${now - lastCoverAt}ms after closing" else "first opening"})")
+            if (!inner) lastCoverAt = now
             if (inner) Status.countOpening(this@FoldMotionService, lockedNow())
             if (inner) { lastInnerSwitchAt = now; noteMain() }
             // Opened again while the light was still crossing the cover: that light is over, and this
@@ -649,7 +654,9 @@ class FoldMotionService : Service(), SensorEventListener {
         // Above the lock screen (Chiavistello) Android trusts the window: it is opaque and still
         // lets every touch through, so the lock is never held up, not even while it is covered
         val through = touchThrough || overlay?.coverPour == true || (g.overLock && overLocked)
-        val alpha = if (active && (g.overLock || !through)) 1f else MotionConfig.IDLE_WINDOW_ALPHA
+        // It is solid at rest too: the size and the opacity can reach the glass apart, and for some
+        // 50ms the page showed faintly through black at 80% (27 Dec 2026, seen frame by frame)
+        val alpha = if (g.overLock || (active && !through)) 1f else MotionConfig.IDLE_WINDOW_ALPHA
         val flags = if (active && !through) params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
             else params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         val hz = if (active) display?.supportedModes?.maxOfOrNull { it.refreshRate } ?: 0f else 0f
@@ -1203,6 +1210,7 @@ class FoldMotionService : Service(), SensorEventListener {
                     if ((lit && !curtain.up) || late) {
                         val proven = !curtain.up
                         curtain.lower()
+                        if (!proven || !lit) Status.uncleanOpening(this, if (lit) "our black not confirmed in time" else "the main screen was still dark after ${waited}ms")
                         panelLit = true
                         EventLog.add(this, (if (litAt > 0L) "Main screen lit after ${litAt - panelWaitFrom}ms" else "Main screen still dark after ${waited}ms") +
                             ", reveal starts at ${waited}ms" + if (proven) "" else ", our black NOT confirmed")

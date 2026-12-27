@@ -50,20 +50,24 @@ trace() {  # name, then the opening itself as a command
   printf 'buffers {\n size_kb: 200000\n fill_policy: DISCARD\n}\ndata_sources {\n config {\n  name: "android.surfaceflinger.layers"\n  surfaceflinger_layers_config {\n   mode: MODE_ACTIVE\n  }\n }\n}\nduration_ms: 20000\n' | adb shell "perfetto --txt -c - -o /data/misc/perfetto-traces/$n.pftrace" > shots/trace-$n-perfetto.txt 2>&1 &
   T0=$!; sleep 3; "$@"; wait $T0
   adb pull /data/misc/perfetto-traces/$n.pftrace /tmp/$n.pftrace >/dev/null 2>&1; adb shell rm -f /data/misc/perfetto-traces/$n.pftrace
-  gzip -c /tmp/$n.pftrace > shots/trace-$n.pftrace.gz; cp -n ~/.local/share/perfetto/prebuilts/trace_processor_shell* shots/ 2>/dev/null
+  gzip -c /tmp/$n.pftrace > shots/trace-$n.pftrace.gz
   timeout 200 python3 .github/covered.py /tmp/$n.pftrace > shots/trace-$n.txt 2>&1; log > shots/trace-$n-log.txt; tail -1 shots/trace-$n.txt
 }
-reopen() { hinge 0; sleep 1.2; hinge 180; }
+# Reopened the moment the light starts across the cover
+reopen() { hinge 0; for i in $(seq 1 40); do log | sed 's/&#10;/\n/g' | tail -6 | grep -q "Window at the cover pour" && break; sleep 0.2; done; hinge 180; }
 traces() {  # build
   adb shell locksettings set-disabled true >/dev/null; access on
+  adb shell settings put system fold_lock_behavior_setting stay_awake_on_fold_key
   for i in 1 2; do hinge 0; sleep 5; unlock; page; note "$1 open $i: $(trace $1-open$i hinge 180)"; done
   note "$1 reopened during the cover's arrival: $(trace $1-reopen reopen)"
   hinge 0; sleep 5; unlock; adb shell am start -W -a android.settings.SETTINGS >/dev/null; sleep 3
   note "$1 over Settings: $(trace $1-settings hinge 180)"
-  access off; adb shell locksettings set-disabled false >/dev/null
+  access off; adb shell locksettings set-disabled false >/dev/null; adb shell settings delete system fold_lock_behavior_setting >/dev/null
 }
 setup build-181.apk; traces build181
 adb uninstall $PKG >/dev/null; setup "$APK"; traces new
+grep -h "Opened again during the cover" shots/trace-new-reopen-log.txt >/dev/null && note "reopened while the light was crossing the cover" || fail "the reopening missed the cover's light, so it says nothing"
+for t in open1 open2 reopen settings; do tail -1 shots/trace-new-$t.txt | grep -q "^covered from the first frame" || fail "trace $t: $(tail -1 shots/trace-new-$t.txt)"; done
 adb uninstall $PKG >/dev/null
 
 # Build 177, for comparison

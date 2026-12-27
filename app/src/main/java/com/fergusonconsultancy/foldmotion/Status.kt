@@ -60,6 +60,20 @@ object Status {
         return "Openings: $n, ${p.getInt("openings_locked", 0)} onto the lock screen, since ${describe(context, "openings_since")}"
     }
 
+    /** An opening where the page could have been seen before its light, and why: for Diagnostics. */
+    fun uncleanOpening(context: Context, why: String) {
+        val p = prefs(context)
+        p.edit().putInt("unclean", p.getInt("unclean", 0) + 1).putString("unclean_why", why)
+            .putLong("unclean_at", System.currentTimeMillis()).apply()
+    }
+
+    fun describeUnclean(context: Context): String {
+        val p = prefs(context)
+        val n = p.getInt("unclean", 0)
+        return if (n == 0) "Page seen first: never noticed"
+        else "Page may have been seen first: $n, last ${describe(context, "unclean_at")}, ${p.getString("unclean_why", "")}"
+    }
+
     /** completedPercent is 100 if the effect finished, lower if the screen switch cut it off. */
     fun saveRun(context: Context, r: FrameStats.Result, effectMs: Int, completedPercent: Int) {
         prefs(context).edit()
