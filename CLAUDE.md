@@ -29,6 +29,16 @@ Mechack's standing rule for every app, feature and enhancement. The full version
 - **The reference is Nastro's thirty-first review:** real materials drawn as themselves (suede, spun copper, polished bevels, brass), one clean outline with openings cut into the material, every detail doing a job, parts at the real object's scale and logic, designed empty states, type set as a maker would (Italiana, champagne #D9BB86, tracked capitals). The bar keeps rising.
 - Every detail still serves a function (Bellezza Necessaria), stays legible, and holds up in every shape and orientation (claude/adaptive-quality.md).
 
+# The design mandate (27 Dec 2026)
+
+Mechack's standing rule for how every app and feature looks and feels. The full mandate, ready to paste, is the project doc `claude/mandate-to-paste.md`; the doctrine behind it is `claude/bellezza-necessaria.md`. Read them before any design or visual work in this repo.
+
+- **Bellezza Necessaria:** every element answers "which force or need put this here?", or it is left out. Membrane (one continuous surface that yields), Concentrato (the faster the gesture, the emptier the screen), Giulietta (controls hidden until the hand reaches for them).
+- **Deconstructivism: break the grid with intent.** Question the expected layout. Use asymmetry, offset, angled planes and layered fragments where they create energy or direct the eye; treat empty space as a designed shape; let seams, joints and the hinge show. Controlled, never chaotic: the fragments still belong to one membrane, and reading order, legibility and the place of a control are never fractured.
+- **Fitts's Law: easy to reach.** The most used actions are the largest and nearest the thumb or the last touch. Touch targets are at least 48 dp, even when the drawn mark is smaller or hidden in the trim. Related actions sit together; destructive ones sit apart. Check reach one-handed on the cover screen and two-handed on the main screen.
+- **The seven pillars.** Every app and feature is useful, usable, findable, credible, accessible, desirable and valuable.
+- **When principles pull apart,** look for a way to fuse them first. If none works, usability, accessibility and reach come before visual effect.
+
 # Build what was asked: the brief check (13 Dec 2026)
 
 Mechack's standing rule for every repo and session. The full version is the project doc `claude/brief-check.md`. *Why:* Soglia (13 Dec) was asked for across Fold Motion but was quietly narrowed to Travaso, behind a setting that wasn't on by default, and reported done. He saw no change, and the work was wasted.
