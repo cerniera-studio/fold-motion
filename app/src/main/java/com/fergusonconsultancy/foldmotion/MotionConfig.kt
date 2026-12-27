@@ -404,11 +404,7 @@ object MotionConfig {
     /** Opened asleep: how often to look whether the phone has woken. */
     const val WAKE_CHECK_MS = 16L
 
-    /** Opening: longest the reveal holds black waiting for the main screen to report it is lit. */
-    const val PANEL_WAIT_MAX_MS = 350L
 
-    /** The same, onto the lock screen (Chiavistello), where the whole phone may be waking. */
-    const val WAKE_PANEL_WAIT_MS = 800L
 
     /** Opening onto the lock screen without Chiavistello's access: how long to wait for an unlock before skipping the reveal. */
     const val UNLOCK_WAIT_MS = 2500L
@@ -425,6 +421,15 @@ object MotionConfig {
 
     /** The curtain (Job 8): how long our own black has to reach the glass before the curtain comes down. */
     const val CURTAIN_HANDOVER_MS = 34L
+
+    /**
+     * How long an opening waits, black, for the main screen to light (27 Dec 2026, his log: 338ms, and the
+     * old limit was 350). Past it the light was spent on dark glass, and the page arrived with it.
+     */
+    const val DARK_WAIT_MAX_MS = 2000L
+
+    /** Once it is lit, how long to wait for proof that our own black is on the glass. */
+    const val CURTAIN_PROOF_MAX_MS = 700L
 
     /** The curtain found on the main screen with nothing playing comes down after this. */
     const val CURTAIN_CHECK_MS = 700L

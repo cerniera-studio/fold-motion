@@ -35,8 +35,11 @@ jobs:
       - name: Build debug APK
         run: gradle testDebugUnitTest assembleDebug --no-daemon
 
-      - name: Fetch build 177, for comparison
-        run: curl -fsSL -o build-177.apk https://github.com/${{ github.repository }}/releases/download/build-177/FoldMotion.apk
+      - name: Fetch builds 177 and 181, for comparison
+        run: |
+          curl -fsSL -o build-177.apk https://github.com/${{ github.repository }}/releases/download/build-177/FoldMotion.apk
+          curl -fsSL -o build-181.apk https://github.com/${{ github.repository }}/releases/download/build-181/FoldMotion.apk
+          pip install -q perfetto pillow --break-system-packages || pip install -q perfetto pillow
 
       - name: Enable KVM
         run: |

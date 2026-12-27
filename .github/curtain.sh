@@ -43,6 +43,28 @@ setup() {  # apk
 # Shut, then unlocked on the cover with a page open: how he opens it when he sees the page first
 shut_page() { hinge 0; sleep 5; unlock; page; sleep 2; }
 
+# Every frame Android composes, not pictures: is Fold Motion over the whole main screen from the first
+# of them until its light has finished? (27 Dec 2026: he still saw the page, and pictures miss moments)
+trace() {  # name, then the opening itself as a command
+  n=$1; shift
+  printf 'buffers{size_kb:200000 fill_policy:DISCARD}\ndata_sources{config{name:"android.surfaceflinger.layers" surfaceflinger_layers_config{mode:MODE_ACTIVE}}}\nduration_ms:16000\n' | adb shell "perfetto --txt -c - -o /data/misc/perfetto-traces/$n.pftrace" > shots/trace-$n-perfetto.txt 2>&1 &
+  T0=$!; sleep 3; "$@"; wait $T0
+  adb pull /data/misc/perfetto-traces/$n.pftrace /tmp/$n.pftrace >/dev/null 2>&1; adb shell rm -f /data/misc/perfetto-traces/$n.pftrace
+  timeout 200 python3 .github/covered.py /tmp/$n.pftrace > shots/trace-$n.txt 2>&1; log > shots/trace-$n-log.txt; tail -1 shots/trace-$n.txt
+}
+reopen() { hinge 0; sleep 1.2; hinge 180; }
+traces() {  # build
+  adb shell locksettings set-disabled true >/dev/null; access on
+  for i in 1 2; do hinge 0; sleep 5; unlock; page; note "$1 open $i: $(trace $1-open$i hinge 180)"; done
+  note "$1 reopened during the cover's arrival: $(trace $1-reopen reopen)"
+  hinge 0; sleep 5; unlock; adb shell am start -W -a android.settings.SETTINGS >/dev/null; sleep 3
+  note "$1 over Settings: $(trace $1-settings hinge 180)"
+  access off; adb shell locksettings set-disabled false >/dev/null
+}
+setup build-181.apk; traces build181
+adb uninstall $PKG >/dev/null; setup "$APK"; traces new
+adb uninstall $PKG >/dev/null
+
 # Build 177, for comparison
 setup build-177.apk; shut_page; shot before-cover; freeze; hinge 180; sleep 3; shot before-main; thaw; sleep 5
 [ "$(wide before-main)" = main ] || fail "build 177: the main screen never came, so the test says nothing"

@@ -90,7 +90,7 @@ start FANALE_REVERSE 1 on; hinge 0; sleep 3; adb shell input keyevent KEYCODE_WA
 locked && fail "unlocked: the cover never unlocked, so the test says nothing"
 hinge 180; sleep 5; log > shots/unlocked-log.txt
 grep -q "over the lock screen (display" shots/unlocked-log.txt && fail "unlocked: took itself for locked"
-grep -q "Revealing (display" shots/unlocked-log.txt && grep -q "Reveal done" shots/unlocked-log.txt && note "unlocked: the opening plays in its own window, as before" || fail "unlocked: no ordinary opening"
+grep -q "Revealing above, already unlocked (display" shots/unlocked-log.txt && grep -q "Reveal done" shots/unlocked-log.txt && note "unlocked: the opening plays, above any app that hides overlays" || fail "unlocked: no ordinary opening"
 [ "$(size FoldMotionLockLight)$(size FoldMotionOverlay)" = restrest ] || fail "unlocked: something stayed"
 
 # The settings on the cover, both ways round: the switch, the access and its sheet

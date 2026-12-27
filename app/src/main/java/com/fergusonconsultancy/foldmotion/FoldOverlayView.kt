@@ -397,6 +397,11 @@ class FoldOverlayView(context: Context) : View(context) {
         }
         val w = (if (mode == Mode.OPEN && contentW > 0) contentW else width).toFloat()
         val h = (if (mode == Mode.OPEN && contentH > 0) contentH else height).toFloat()
+        // The window is larger than the screen. If the screen turns, what the light doesn't reach stays black
+        if (mode == Mode.OPEN && !coverPour) {
+            if (width > w) canvas.drawRect(w, 0f, width.toFloat(), height.toFloat(), blackPaint.apply { alpha = 255 })
+            if (height > h) canvas.drawRect(0f, h, w, height.toFloat(), blackPaint.apply { alpha = 255 })
+        }
         val layer = if (alphaAll < 1f) canvas.saveLayerAlpha(0f, 0f, w, h, (255 * alphaAll).toInt()) else -1
         val tod = todPaint?.let { canvas.saveLayer(0f, 0f, w, h, it) } ?: -1
 

@@ -67,6 +67,12 @@ class FoldMotionService : Service(), SensorEventListener {
     private val curtain by lazy { Curtain(this) }
     /** Our own black has been drawn over the main screen, and the curtain is about to come down. */
     private var handingOver = false
+    /** Counts the hand-overs, so proof that comes late never brings down a later curtain. */
+    private var handOverId = 0
+    /** When the main screen was first seen lit during this opening; 0 while it is dark. */
+    private var litAt = 0L
+    /** This opening is drawn above the lock screen, over which no touch may ever be held up. */
+    private var overLocked = false
     private val curtainDown = Runnable { handingOver = false; if (notifiedInner || innerShowingNow()) curtain.lower() }
     /** The main screen is showing, nothing is playing and the curtain is still there: it must never stay. */
     private val curtainCheck = Runnable {
@@ -314,7 +320,11 @@ class FoldMotionService : Service(), SensorEventListener {
     private val displayCallbacks = object : ComponentCallbacks {
         override fun onConfigurationChanged(config: Configuration) {
             val inner = FoldMath.isInnerShape(config.screenWidthDp.toFloat(), config.screenHeightDp.toFloat())
-            if (inner == notifiedInner) return
+            if (inner == notifiedInner) {
+                // Turned while it opens: the light is drawn to the screen's new shape
+                if (inner && phase == Phase.REVEALING) fitToMain()
+                return
+            }
             notifiedInner = inner
             currentInner = inner
             val now = SystemClock.uptimeMillis()
@@ -350,6 +360,15 @@ class FoldMotionService : Service(), SensorEventListener {
             recordSwitch(inner)
             if (inner) Status.countOpening(this@FoldMotionService, lockedNow())
             if (inner) { lastInnerSwitchAt = now; noteMain() }
+            // Opened again while the light was still crossing the cover: that light is over, and this
+            // is an opening like any other (until 27 Dec 2026 it was skipped, and the page just appeared)
+            if (inner && phase == Phase.COVER_POUR) {
+                EventLog.add(this@FoldMotionService, "Opened again during the cover's arrival")
+                overlay?.coverPour = false
+                overlay?.clearAll()
+                phase = Phase.IDLE
+                setActiveWindow(false)
+            }
             if (inner && phase == Phase.ARMED) {
                 // Reveal straight away; no waiting on the panel, which stalled on 14 Oct
                 switchedAt = now
@@ -361,7 +380,7 @@ class FoldMotionService : Service(), SensorEventListener {
             if (inner && MotionConfig.CATCH_UP_REVEAL && phase == Phase.IDLE && !isInteractive() && animScale() > 0f && lockGlass() != null) {
                 EventLog.add(this@FoldMotionService, "Opened asleep, before the hinge reported: covered, waiting to wake")
                 switchedAt = now
-                glass = lockGlass()
+                glass = openingGlass()
                 overlay?.mode = FoldOverlayView.Mode.OPEN
                 overlay?.show(1f)
                 enter(Phase.ARMED)
@@ -381,7 +400,8 @@ class FoldMotionService : Service(), SensorEventListener {
                 startReveal()
                 return
             }
-            if (pourDue) { startCoverPour(); return }
+            // The curtain waits from the moment the cover shows, not once its light has finished
+            if (pourDue) { startCoverPour(); setCurtain(); return }
             // Otherwise the arriving screen is always clean
             finish()
         }
@@ -540,10 +560,24 @@ class FoldMotionService : Service(), SensorEventListener {
     private fun lockGlass(): Glass? = if (MotionConfig.overLock(this)) LockLight.glass else null
 
     /** Where an opening starting now is drawn: above the lock screen when it is showing, or about to. */
-    private fun openingGlass(): Glass? = (if (lockedNow() || !isInteractive()) lockGlass() else null) ?: own
+    /**
+     * With the access, that is every opening (27 Dec 2026), not only those onto the lock screen: some
+     * apps (Android's Settings is one) hide every ordinary overlay, so over them the page came with no light.
+     */
+    private fun openingGlass(): Glass? {
+        val above = lockGlass()
+        overLocked = above != null && (lockedNow() || !isInteractive())
+        return above ?: own
+    }
 
-    /** How long a reveal holds for the glass to light. Waking to the lock screen takes longer than a switch. */
-    private fun panelWaitMax() = if (glass?.overLock == true) MotionConfig.WAKE_PANEL_WAIT_MS else MotionConfig.PANEL_WAIT_MAX_MS
+    /** The main screen's real size and crease, for the light to be drawn to. */
+    private fun fitToMain() {
+        runCatching {
+            val b = windowManager.currentWindowMetrics.bounds
+            overlay?.setContentSize(b.width(), b.height())
+            overlay?.creaseAcross = creaseRunsAcross()
+        }
+    }
 
     /**
      * The curtain waits whenever the cover is showing, above the lock screen if Fold Motion may
@@ -552,6 +586,7 @@ class FoldMotionService : Service(), SensorEventListener {
     private fun setCurtain() {
         mainHandler.removeCallbacks(curtainDown)
         handingOver = false
+        handOverId++
         val on = lockGlass() ?: own
         if (!running || on == null || animScale() <= 0f || notifiedInner || innerShowingNow()) { curtain.lower(); return }
         val b = runCatching { windowManager.maximumWindowMetrics.bounds }.getOrNull() ?: return
@@ -570,15 +605,20 @@ class FoldMotionService : Service(), SensorEventListener {
     }
 
     /**
-     * The main screen has arrived behind the curtain: once our own black is truly drawn over it,
-     * and has had a moment to reach the glass, the curtain comes down unseen.
+     * The main screen has arrived behind the curtain, and is lit. The curtain comes down only on
+     * Android's word that a frame of our own black is on the display. Drawn is not enough: while it
+     * changes screens Android may hold a drawn frame back until every other window is ready.
      */
     private fun handOver(view: View) {
         if (!curtain.up || handingOver || !notifiedInner || view.width <= IDLE_SIZE) return
-        handingOver = true
-        view.viewTreeObserver.registerFrameCommitCallback {
-            mainHandler.postDelayed(curtainDown, MotionConfig.CURTAIN_HANDOVER_MS)
+        // Nothing is drawn while the display is off
+        if (display?.state != Display.STATE_ON) return
+        val root = view.rootSurfaceControl ?: return
+        val id = ++handOverId
+        val shown = android.view.SurfaceControl.Transaction().addTransactionCommittedListener(mainExecutor) {
+            if (id == handOverId && handingOver) mainHandler.postDelayed(curtainDown, MotionConfig.CURTAIN_HANDOVER_MS)
         }
+        handingOver = root.applyTransactionOnDraw(shown)
         view.invalidate()
     }
 
@@ -607,7 +647,7 @@ class FoldMotionService : Service(), SensorEventListener {
         // climax (rule 5), between effects, and for the light-only cover arrival
         // Above the lock screen (Chiavistello) Android trusts the window: it is opaque and still
         // lets every touch through, so the lock is never held up, not even while it is covered
-        val through = touchThrough || overlay?.coverPour == true || g.overLock
+        val through = touchThrough || overlay?.coverPour == true || (g.overLock && overLocked)
         val alpha = if (active && (g.overLock || !through)) 1f else MotionConfig.IDLE_WINDOW_ALPHA
         val flags = if (active && !through) params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
             else params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -987,6 +1027,7 @@ class FoldMotionService : Service(), SensorEventListener {
             // Locked since the cover was blacked out: the black moves up before it leaves below
             val below = glass
             glass = above
+            overLocked = true
             above.view.mode = FoldOverlayView.Mode.OPEN
             above.view.show(1f)
             setActiveWindow(true)
@@ -1028,16 +1069,13 @@ class FoldMotionService : Service(), SensorEventListener {
         // Ask for a frame now, in case the switch dropped the pending one
         overlay?.show(1f)
         // Draw the reveal against the main screen's real size, not the oversized window
-        runCatching {
-            val b = windowManager.currentWindowMetrics.bounds
-            overlay?.setContentSize(b.width(), b.height())
-            overlay?.creaseAcross = creaseRunsAcross()
-        }
+        fitToMain()
         Choreographer.getInstance().removeFrameCallback(frameCallback)
         Choreographer.getInstance().postFrameCallback(frameCallback)
         ticking = true
         mainHandler.removeCallbacks(revealDeadline)
-        mainHandler.postDelayed(revealDeadline, revealMs.toLong() + MotionConfig.REVEAL_GRACE_MS + panelWaitMax())
+        mainHandler.postDelayed(revealDeadline, revealMs.toLong() + MotionConfig.REVEAL_GRACE_MS +
+            MotionConfig.DARK_WAIT_MAX_MS + MotionConfig.CURTAIN_PROOF_MAX_MS)
         val where = when { glass?.overLock != true -> ""; locked -> " over the lock screen"; else -> " above, already unlocked" }
         EventLog.add(this, "Revealing$where (display state ${display?.state ?: -1})")
     }
@@ -1148,16 +1186,23 @@ class FoldMotionService : Service(), SensorEventListener {
                     if (lag > 100) EventLog.add(this, "First reveal frame ${lag}ms after the switch")
                     panelWaitFrom = SystemClock.uptimeMillis()
                     panelLit = false
+                    litAt = 0L
                 }
                 if (!panelLit) {
                     // Hold black until the main screen reports it is lit, so the reveal is
                     // not spent on a panel that is still powering up (capped, never stuck)
-                    val waited = SystemClock.uptimeMillis() - panelWaitFrom
+                    val nowMs = SystemClock.uptimeMillis()
+                    val waited = nowMs - panelWaitFrom
+                    val lit = display?.state == Display.STATE_ON
+                    if (lit && litAt == 0L) litAt = nowMs
                     // and until the curtain is down, or the light would begin behind it
-                    if ((display?.state == Display.STATE_ON && !curtain.up) || waited >= panelWaitMax()) {
+                    val late = if (litAt > 0L) nowMs - litAt >= MotionConfig.CURTAIN_PROOF_MAX_MS else waited >= MotionConfig.DARK_WAIT_MAX_MS
+                    if ((lit && !curtain.up) || late) {
+                        val proven = !curtain.up
                         curtain.lower()
                         panelLit = true
-                        if (waited > 30) EventLog.add(this, "Main screen lit after ${waited}ms: reveal starts")
+                        EventLog.add(this, (if (litAt > 0L) "Main screen lit after ${litAt - panelWaitFrom}ms" else "Main screen still dark after ${waited}ms") +
+                            ", reveal starts at ${waited}ms" + if (proven) "" else ", our black NOT confirmed")
                         phaseAt = SystemClock.uptimeMillis()
                         // The light's time is counted from here, so its deadline is too
                         mainHandler.removeCallbacks(revealDeadline)
