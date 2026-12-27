@@ -7,9 +7,9 @@ q = lambda s: list(tp.query(s))
 snaps = {r.id: r.ts for r in q("select id, ts from surfaceflinger_layers_snapshot order by ts")}
 print(len(snaps), "frames")
 disp = collections.defaultdict(lambda: collections.defaultdict(dict))
-for t in ("surfaceflinger_display",):
-    for r in q(f"select d.id i, d.snapshot_id s, a.key k, a.display_value v from {t} d join args a using(arg_set_id)"):
-        disp[r.s][r.i][r.k] = r.v
+for r in q("select s.id s, a.key k, a.display_value v from surfaceflinger_layers_snapshot s join args a using(arg_set_id) where a.key like 'displays%'"):
+    i, _, k = r.k.partition('.')
+    disp[r.s][i][k] = r.v
 lay = collections.defaultdict(lambda: collections.defaultdict(dict))
 for r in q("""select l.id i, l.snapshot_id s, a.key k, a.display_value v from surfaceflinger_layer l join args a using(arg_set_id)
   where a.key='name' or a.key like 'screen_bounds%' or a.key like 'color.%' or a.key='is_opaque' or a.key like 'active_buffer%'

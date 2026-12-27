@@ -50,6 +50,7 @@ trace() {  # name, then the opening itself as a command
   printf 'buffers {\n size_kb: 200000\n fill_policy: DISCARD\n}\ndata_sources {\n config {\n  name: "android.surfaceflinger.layers"\n  surfaceflinger_layers_config {\n   mode: MODE_ACTIVE\n  }\n }\n}\nduration_ms: 20000\n' | adb shell "perfetto --txt -c - -o /data/misc/perfetto-traces/$n.pftrace" > shots/trace-$n-perfetto.txt 2>&1 &
   T0=$!; sleep 3; "$@"; wait $T0
   adb pull /data/misc/perfetto-traces/$n.pftrace /tmp/$n.pftrace >/dev/null 2>&1; adb shell rm -f /data/misc/perfetto-traces/$n.pftrace
+  gzip -c /tmp/$n.pftrace > shots/trace-$n.pftrace.gz; cp -n ~/.local/share/perfetto/prebuilts/trace_processor_shell* shots/ 2>/dev/null
   timeout 200 python3 .github/covered.py /tmp/$n.pftrace > shots/trace-$n.txt 2>&1; log > shots/trace-$n-log.txt; tail -1 shots/trace-$n.txt
 }
 reopen() { hinge 0; sleep 1.2; hinge 180; }
