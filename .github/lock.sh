@@ -88,7 +88,7 @@ grep -q "Reveal done" shots/mid-log.txt || fail "mid-light: the opening never fi
 # the cover is woken and unlocked before opening, as he does
 start FANALE_REVERSE 1 on; hinge 0; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 3
 locked && fail "unlocked: the cover never unlocked, so the test says nothing"
-hinge 180; sleep 5; log > shots/unlocked-log.txt
+hinge 180; for i in $(seq 1 30); do sleep 1; log | grep -q "Reveal d" && break; done; sleep 1; log > shots/unlocked-log.txt
 grep -q "over the lock screen (display" shots/unlocked-log.txt && fail "unlocked: took itself for locked"
 grep -q "Revealing above, already unlocked (display" shots/unlocked-log.txt && grep -q "Reveal done" shots/unlocked-log.txt && note "unlocked: the opening plays, above any app that hides overlays" || fail "unlocked: no ordinary opening"
 [ "$(size FoldMotionLockLight)$(size FoldMotionOverlay)" = restrest ] || fail "unlocked: something stayed"
