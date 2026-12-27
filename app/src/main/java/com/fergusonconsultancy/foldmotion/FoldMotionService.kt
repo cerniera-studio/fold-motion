@@ -1159,6 +1159,9 @@ class FoldMotionService : Service(), SensorEventListener {
                         panelLit = true
                         if (waited > 30) EventLog.add(this, "Main screen lit after ${waited}ms: reveal starts")
                         phaseAt = SystemClock.uptimeMillis()
+                        // The light's time is counted from here, so its deadline is too
+                        mainHandler.removeCallbacks(revealDeadline)
+                        mainHandler.postDelayed(revealDeadline, revealMs.toLong() + MotionConfig.REVEAL_GRACE_MS)
                     } else {
                         view.show(1f)
                         Choreographer.getInstance().postFrameCallback(frameCallback)
