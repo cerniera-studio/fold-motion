@@ -65,6 +65,7 @@ class LockLight : AccessibilityService() {
             }
             windows.addView(view, params)
             glass = Glass(view, windows, params, overLock = true)
+            onChange?.invoke(null)
             EventLog.add(this, "Lock screen access on: openings can play over the lock screen")
         }.onFailure { EventLog.add(this, "Lock screen window unavailable: ${it.javaClass.simpleName}") }
     }
@@ -79,14 +80,19 @@ class LockLight : AccessibilityService() {
     }
 
     private fun remove() {
-        glass?.let { g -> runCatching { g.windows.removeViewImmediate(g.view) } }
+        val g = glass ?: return
         glass = null
+        onChange?.invoke(g)
+        runCatching { g.windows.removeViewImmediate(g.view) }
     }
 
     companion object {
         /** The pane above the lock screen, while Android has the service connected. Main thread only. */
         var glass: Glass? = null
             private set
+
+        /** Told when the pane comes, or (with the pane itself) goes, so the curtain can follow. Main thread only. */
+        var onChange: ((gone: Glass?) -> Unit)? = null
 
         fun component(context: Context) = ComponentName(context, LockLight::class.java)
 

@@ -63,6 +63,28 @@ class FoldMotionService : Service(), SensorEventListener {
     private val overlay: FoldOverlayView? get() = glass?.view
     private var display: Display? = null
 
+    /** Black waiting past the cover's edges, so the main screen is covered as it arrives (Job 8). */
+    private val curtain by lazy { Curtain(this) }
+    /** Our own black has been drawn over the main screen, and the curtain is about to come down. */
+    private var handingOver = false
+    private val curtainDown = Runnable { handingOver = false; if (notifiedInner || innerShowingNow()) curtain.lower() }
+    /** The main screen is showing, nothing is playing and the curtain is still there: it must never stay. */
+    private val curtainCheck = Runnable {
+        if (curtain.up && phase == Phase.IDLE && innerShowingNow()) {
+            EventLog.add(this, "Curtain found on the main screen with nothing playing: taken down")
+            curtain.lower()
+        }
+    }
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayChanged(id: Int) {
+            if (id != Display.DEFAULT_DISPLAY || !curtain.up || !innerShowingNow()) return
+            mainHandler.removeCallbacks(curtainCheck)
+            mainHandler.postDelayed(curtainCheck, MotionConfig.CURTAIN_CHECK_MS)
+        }
+        override fun onDisplayAdded(id: Int) = Unit
+        override fun onDisplayRemoved(id: Int) = Unit
+    }
+
     private var lastAngle = -1f
     private var lastStepAt = 0L
     private var currentInner = false
@@ -324,10 +346,10 @@ class FoldMotionService : Service(), SensorEventListener {
 
             playStartAt = 0L
             if (inner) closeFelt = false
-            EventLog.add(this@FoldMotionService, if (inner) "One UI switched to the inner screen" else "One UI switched to the cover")
+            EventLog.add(this@FoldMotionService, if (inner) "One UI switched to the inner screen" + (if (curtain.up) ", already covered" else ", not covered beforehand") else "One UI switched to the cover")
             recordSwitch(inner)
             if (inner) Status.countOpening(this@FoldMotionService, lockedNow())
-            if (inner) lastInnerSwitchAt = now
+            if (inner) { lastInnerSwitchAt = now; noteMain() }
             if (inner && phase == Phase.ARMED) {
                 // Reveal straight away; no waiting on the panel, which stalled on 14 Oct
                 switchedAt = now
@@ -405,6 +427,10 @@ class FoldMotionService : Service(), SensorEventListener {
 
         addOverlay()
         startListening()
+        getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener, mainHandler)
+        LockLight.onChange = { gone -> if (gone != null) curtain.lowerFrom(gone); setCurtain() }
+        noteMain()
+        setCurtain()
         // The room's light, read while the screen is on so a reading is ready when a fold begins
         Ambient.start(sensorManager)
         registerReceiver(screenReceiver, IntentFilter().apply {
@@ -424,9 +450,15 @@ class FoldMotionService : Service(), SensorEventListener {
 
     override fun onDestroy() {
         EventLog.add(this, "Service stopped")
+        running = false
         getSharedPreferences("fold_motion", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(choiceListener)
         stopListening()
         if (::sensorManager.isInitialized) Ambient.stop(sensorManager)
+        getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
+        mainHandler.removeCallbacks(curtainDown)
+        mainHandler.removeCallbacks(curtainCheck)
+        curtain.lower()
+        LockLight.onChange = null
         runCatching { unregisterReceiver(screenReceiver) }
         runCatching { unregisterReceiver(AppLight.receiver) }
         Choreographer.getInstance().removeFrameCallback(frameCallback)
@@ -435,7 +467,6 @@ class FoldMotionService : Service(), SensorEventListener {
         own?.let { g -> runCatching { g.windows.removeView(g.view) } }
         own = null
         glass = null
-        running = false
         super.onDestroy()
     }
 
@@ -513,6 +544,43 @@ class FoldMotionService : Service(), SensorEventListener {
 
     /** How long a reveal holds for the glass to light. Waking to the lock screen takes longer than a switch. */
     private fun panelWaitMax() = if (glass?.overLock == true) MotionConfig.WAKE_PANEL_WAIT_MS else MotionConfig.PANEL_WAIT_MAX_MS
+
+    /**
+     * The curtain waits whenever the cover is showing, above the lock screen if Fold Motion may
+     * draw there, and is never left on the main screen.
+     */
+    private fun setCurtain() {
+        mainHandler.removeCallbacks(curtainDown)
+        handingOver = false
+        val on = lockGlass() ?: own
+        if (!running || on == null || animScale() <= 0f || notifiedInner || innerShowingNow()) { curtain.lower(); return }
+        val b = runCatching { windowManager.maximumWindowMetrics.bounds }.getOrNull() ?: return
+        curtain.raise(on, minOf(b.width(), b.height()), mainLong())
+    }
+
+    /** The main screen's long side, noted each time it shows; until then, longer than any. */
+    private fun mainLong(): Int = getSharedPreferences("fold_motion", MODE_PRIVATE).getInt("main_long", MotionConfig.OVERSIZE_MIN_PX)
+
+    private fun noteMain() {
+        val b = runCatching { windowManager.maximumWindowMetrics.bounds }.getOrNull() ?: return
+        if (!FoldMath.isInnerShape(b.width().toFloat(), b.height().toFloat())) return
+        val long = maxOf(b.width(), b.height())
+        val prefs = getSharedPreferences("fold_motion", MODE_PRIVATE)
+        if (prefs.getInt("main_long", 0) != long) prefs.edit().putInt("main_long", long).apply()
+    }
+
+    /**
+     * The main screen has arrived behind the curtain: once our own black is truly drawn over it,
+     * and has had a moment to reach the glass, the curtain comes down unseen.
+     */
+    private fun handOver(view: View) {
+        if (!curtain.up || handingOver || !notifiedInner || view.width <= IDLE_SIZE) return
+        handingOver = true
+        view.viewTreeObserver.registerFrameCommitCallback {
+            mainHandler.postDelayed(curtainDown, MotionConfig.CURTAIN_HANDOVER_MS)
+        }
+        view.invalidate()
+    }
 
     private fun awaitWake() {
         mainHandler.removeCallbacks(armDeadline)
@@ -1011,6 +1079,7 @@ class FoldMotionService : Service(), SensorEventListener {
         val view = overlay ?: run { ticking = false; return }
         val scale = animScale().coerceAtLeast(0.01f)
         val t = elapsed()
+        handOver(view)
 
         when (phase) {
             Phase.IDLE -> { finish(); return }
@@ -1084,10 +1153,15 @@ class FoldMotionService : Service(), SensorEventListener {
                     // Hold black until the main screen reports it is lit, so the reveal is
                     // not spent on a panel that is still powering up (capped, never stuck)
                     val waited = SystemClock.uptimeMillis() - panelWaitFrom
-                    if (display?.state == Display.STATE_ON || waited >= panelWaitMax()) {
+                    // and until the curtain is down, or the light would begin behind it
+                    if ((display?.state == Display.STATE_ON && !curtain.up) || waited >= panelWaitMax()) {
+                        curtain.lower()
                         panelLit = true
                         if (waited > 30) EventLog.add(this, "Main screen lit after ${waited}ms: reveal starts")
                         phaseAt = SystemClock.uptimeMillis()
+                        // The light's time is counted from here, so its deadline is too
+                        mainHandler.removeCallbacks(revealDeadline)
+                        mainHandler.postDelayed(revealDeadline, revealMs.toLong() + MotionConfig.REVEAL_GRACE_MS)
                     } else {
                         view.show(1f)
                         Choreographer.getInstance().postFrameCallback(frameCallback)
@@ -1188,6 +1262,7 @@ class FoldMotionService : Service(), SensorEventListener {
         overlay?.clearAll()
         setActiveWindow(false)
         glass = own
+        setCurtain()
     }
 
     private fun recordSwitch(toInner: Boolean) {
