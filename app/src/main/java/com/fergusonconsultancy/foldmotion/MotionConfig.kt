@@ -423,6 +423,12 @@ object MotionConfig {
      */
     const val CATCH_UP_REVEAL = true
 
+    /** The curtain (Job 8): how long our own black has to reach the glass before the curtain comes down. */
+    const val CURTAIN_HANDOVER_MS = 34L
+
+    /** The curtain found on the main screen with nothing playing comes down after this. */
+    const val CURTAIN_CHECK_MS = 700L
+
     /** Opening: the covering window is at least this many pixels square, larger than either panel. */
     const val OVERSIZE_MIN_PX = 2800
 
