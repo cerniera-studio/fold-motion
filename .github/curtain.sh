@@ -28,7 +28,9 @@ leaves() { adb shell dumpsys window windows </dev/null | tr -d '\r' | grep -cE "
 freeze() { P=$(adb shell pidof $PKG | tr -d '\r'); adb shell run-as $PKG kill -STOP $P; adb shell run-as $PKG cat /proc/$P/stat | tr -d '\r' | grep -q ") T " || fail "couldn't freeze the app, so the test says nothing"; }
 thaw() { adb shell run-as $PKG kill -CONT $P; }
 unlock() { adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 3; }
-page() { adb shell am start -W -a android.settings.SETTINGS >/dev/null; sleep 3; }
+# Files, not Settings: Settings hides every app's ordinary overlay, so nothing of Fold Motion's shows over it
+page() { adb shell am start -W -a android.intent.action.VIEW_DOWNLOADS >/dev/null; sleep 3; }
+access() { if [ "$1" = on ]; then adb shell settings put secure enabled_accessibility_services $SVC; adb shell settings put secure accessibility_enabled 1; else adb shell settings delete secure enabled_accessibility_services; adb shell settings put secure accessibility_enabled 0; fi; sleep 3; }
 setup() {  # apk
   hinge 180; sleep 2; unlock; adb install -r "$1" || { adb uninstall $PKG; adb install "$1"; }
   adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
@@ -62,8 +64,10 @@ python3 -c "
 from PIL import Image,ImageChops
 a,b=[Image.open('shots/touch-%s.png'%x).convert('L') for x in 'ab']; raise SystemExit(0 if ImageChops.difference(a,b).getbbox() else 1)" && note "cover: touch goes through" || fail "cover: a swipe did nothing"
 page
-for turn in 0 1; do
-  hinge 0; sleep 3; unlock; adb shell settings put system user_rotation $turn; sleep 2; page
+# Both ways round, without the lock screen access and with it (as on his Fold)
+for run in "0 off" "1 off" "0 on" "1 on"; do
+  set -- $run; access $2; T=$1; turn=$1-access-$2
+  hinge 0; sleep 3; unlock; adb shell settings put system user_rotation $T; sleep 2; page
   freeze; hinge 180; for i in 1 2 3; do shot after-$turn-early$i; done; sleep 2; shot after-$turn
   adb shell dumpsys window windows | tr -d '\r' | grep -A40 "FoldMotionCurtain" | grep -E "Window #|Frames|mFrame|frame=" > shots/leaves-main-$turn.txt
   [ "$(wide after-$turn)" = main ] || fail "turn $turn: the main screen never came"
