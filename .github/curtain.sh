@@ -53,8 +53,7 @@ trace() {  # name, then the opening itself as a command
   gzip -c /tmp/$n.pftrace > shots/trace-$n.pftrace.gz
   timeout 200 python3 .github/covered.py /tmp/$n.pftrace > shots/trace-$n.txt 2>&1; log > shots/trace-$n-log.txt; tail -1 shots/trace-$n.txt
 }
-# Reopened the moment the light starts across the cover
-reopen() { hinge 0; for i in $(seq 1 40); do log | sed 's/&#10;/\n/g' | tail -6 | grep -q "Window at the cover pour" && break; sleep 0.2; done; hinge 180; }
+reopen() { hinge 0; sleep 1.2; hinge 180; }
 traces() {  # build
   adb shell locksettings set-disabled true >/dev/null; access on
   adb shell settings put system fold_lock_behavior_setting stay_awake_on_fold_key
@@ -66,7 +65,6 @@ traces() {  # build
 }
 setup build-181.apk; traces build181
 adb uninstall $PKG >/dev/null; setup "$APK"; traces new
-grep -h "Opened again during the cover" shots/trace-new-reopen-log.txt >/dev/null && note "reopened while the light was crossing the cover" || fail "the reopening missed the cover's light, so it says nothing"
 for t in open1 open2 reopen settings; do tail -1 shots/trace-new-$t.txt | grep -q "^covered from the first frame" || fail "trace $t: $(tail -1 shots/trace-new-$t.txt)"; done
 adb uninstall $PKG >/dev/null
 
@@ -107,6 +105,14 @@ for run in "0 off" "1 off" "0 on" "1 on"; do
   [ "$(leaves)" = 0 ] && [ $(black after-$turn-done) -lt 50 ] && note "turn $turn: nothing left behind" || fail "turn $turn: something stayed ($(leaves) leaves, $(black after-$turn-done)% black)"
 done
 adb shell settings put system user_rotation 0
+# Reopened while the light is still crossing the cover. This emulator always locks as it shuts, and a
+# locked cover has no light, so the screen's size is changed in place of the switch: to the app they are the same
+hinge 0; sleep 4; unlock; hinge 180; sleep 8; page; adb shell settings put global animator_duration_scale 4
+hinge 90; sleep 0.6; adb shell "wm size 1080x2256; sleep 1.5; wm size reset"; for i in $(seq 1 30); do sleep 1; log | grep -A30 event_log | sed 's/&#10;/\n/g' | sed -n '/Opened again/,$p' | grep -q "Reveal done" && break; done
+log > shots/reopened-log.txt; adb shell settings put global animator_duration_scale 1; hinge 180; sleep 6; shot reopened
+grep -q "Opened again during the cover" shots/reopened-log.txt || fail "reopened: missed the cover's light, so it says nothing"
+sed 's/&#10;/\n/g' shots/reopened-log.txt | sed -n '/Opened again/,$p' | grep -q "Reveal done" && note "reopened during the cover's light: the opening plays" || fail "reopened during the cover's light: no opening"
+[ "$(leaves)" = 0 ] && [ $(black reopened) -lt 50 ] || fail "reopened: something stayed ($(leaves) leaves, $(black reopened)% black)"
 # Unfrozen, opened and shut again and again
 for i in 1 2 3 4; do hinge 0; sleep 2.5; unlock; hinge 180; sleep 0.$((i*2)); done
 for i in $(seq 1 20); do sleep 1; log | grep event_log | tail -1 >/dev/null; [ "$(adb shell dumpsys window windows | tr -d '\r' | grep -A40 -E "Window #.*FoldMotion(LockLight|Overlay)" | grep -cE "Requested w=(2[0-9]{3}|3[0-9]{3})")" = 0 ] && [ "$(leaves)" = 0 ] && break; done; sleep 2; shot flurry

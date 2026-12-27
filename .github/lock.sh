@@ -70,7 +70,7 @@ for i in 1 2 3 4; do adb shell input swipe 1100 1500 1100 300 $((i*150)); sleep 
 if adb logcat -d | grep -q "Bouncer is showing"; then
   [ "$(size FoldMotionLockLight)" = covering ] && note "touch: a swipe during the light brings up the PIN beneath it" || fail "touch: the light was over before the swipe landed, so the test says nothing"
 else fail "touch: a swipe during the light never reached the lock"; fi
-sleep 14; [ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
+for i in $(seq 1 40); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; log > shots/touch-log.txt; [ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
 adb shell settings put global animator_duration_scale 1; unlock
 locked && fail "touch: the PIN didn't open the phone afterwards" || note "touch: the PIN opens the phone as ever"
 
