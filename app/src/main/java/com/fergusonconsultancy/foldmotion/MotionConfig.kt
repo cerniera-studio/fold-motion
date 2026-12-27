@@ -431,6 +431,9 @@ object MotionConfig {
     /** Once it is lit, how long to wait for proof that our own black is on the glass. */
     const val CURTAIN_PROOF_MAX_MS = 700L
 
+    /** And at least this many frames, so a phone too busy to draw isn't given up on (67ms at 120 a second). */
+    const val CURTAIN_PROOF_FRAMES = 8
+
     /** The curtain found on the main screen with nothing playing comes down after this. */
     const val CURTAIN_CHECK_MS = 700L
 

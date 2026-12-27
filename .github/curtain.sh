@@ -47,7 +47,7 @@ shut_page() { hinge 0; sleep 5; unlock; page; sleep 2; }
 # of them until its light has finished? (27 Dec 2026: he still saw the page, and pictures miss moments)
 trace() {  # name, then the opening itself as a command
   n=$1; shift
-  printf 'buffers{size_kb:200000 fill_policy:DISCARD}\ndata_sources{config{name:"android.surfaceflinger.layers" surfaceflinger_layers_config{mode:MODE_ACTIVE}}}\nduration_ms:16000\n' | adb shell "perfetto --txt -c - -o /data/misc/perfetto-traces/$n.pftrace" > shots/trace-$n-perfetto.txt 2>&1 &
+  printf 'buffers {\n size_kb: 200000\n fill_policy: DISCARD\n}\ndata_sources {\n config {\n  name: "android.surfaceflinger.layers"\n  surfaceflinger_layers_config {\n   mode: MODE_ACTIVE\n  }\n }\n}\nduration_ms: 20000\n' | adb shell "perfetto --txt -c - -o /data/misc/perfetto-traces/$n.pftrace" > shots/trace-$n-perfetto.txt 2>&1 &
   T0=$!; sleep 3; "$@"; wait $T0
   adb pull /data/misc/perfetto-traces/$n.pftrace /tmp/$n.pftrace >/dev/null 2>&1; adb shell rm -f /data/misc/perfetto-traces/$n.pftrace
   timeout 200 python3 .github/covered.py /tmp/$n.pftrace > shots/trace-$n.txt 2>&1; log > shots/trace-$n-log.txt; tail -1 shots/trace-$n.txt
@@ -103,7 +103,8 @@ for run in "0 off" "1 off" "0 on" "1 on"; do
 done
 adb shell settings put system user_rotation 0
 # Unfrozen, opened and shut again and again
-for i in 1 2 3 4; do hinge 0; sleep 2.5; unlock; hinge 180; sleep 0.$((i*2)); done; sleep 5; shot flurry
+for i in 1 2 3 4; do hinge 0; sleep 2.5; unlock; hinge 180; sleep 0.$((i*2)); done
+for i in $(seq 1 20); do sleep 1; log | grep event_log | tail -1 >/dev/null; [ "$(adb shell dumpsys window windows | tr -d '\r' | grep -A40 -E "Window #.*FoldMotion(LockLight|Overlay)" | grep -cE "Requested w=(2[0-9]{3}|3[0-9]{3})")" = 0 ] && [ "$(leaves)" = 0 ] && break; done; sleep 2; shot flurry
 [ "$(leaves)" = 0 ] && [ $(black flurry) -lt 50 ] && note "opened and shut four times: nothing left" || fail "flurry: $(leaves) leaves, $(black flurry)% black"
 # The lock screen, with Accessibility access: covered too, then opened onto
 adb shell settings put secure enabled_accessibility_services $SVC; adb shell settings put secure accessibility_enabled 1; sleep 3

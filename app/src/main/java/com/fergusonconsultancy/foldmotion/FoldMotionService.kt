@@ -71,6 +71,7 @@ class FoldMotionService : Service(), SensorEventListener {
     private var handOverId = 0
     /** When the main screen was first seen lit during this opening; 0 while it is dark. */
     private var litAt = 0L
+    private var litFrames = 0
     /** This opening is drawn above the lock screen, over which no touch may ever be held up. */
     private var overLocked = false
     private val curtainDown = Runnable { handingOver = false; if (notifiedInner || innerShowingNow()) curtain.lower() }
@@ -1075,7 +1076,7 @@ class FoldMotionService : Service(), SensorEventListener {
         ticking = true
         mainHandler.removeCallbacks(revealDeadline)
         mainHandler.postDelayed(revealDeadline, revealMs.toLong() + MotionConfig.REVEAL_GRACE_MS +
-            MotionConfig.DARK_WAIT_MAX_MS + MotionConfig.CURTAIN_PROOF_MAX_MS)
+            MotionConfig.DARK_WAIT_MAX_MS + 3 * MotionConfig.CURTAIN_PROOF_MAX_MS)
         val where = when { glass?.overLock != true -> ""; locked -> " over the lock screen"; else -> " above, already unlocked" }
         EventLog.add(this, "Revealing$where (display state ${display?.state ?: -1})")
     }
@@ -1187,6 +1188,7 @@ class FoldMotionService : Service(), SensorEventListener {
                     panelWaitFrom = SystemClock.uptimeMillis()
                     panelLit = false
                     litAt = 0L
+                    litFrames = 0
                 }
                 if (!panelLit) {
                     // Hold black until the main screen reports it is lit, so the reveal is
@@ -1196,7 +1198,8 @@ class FoldMotionService : Service(), SensorEventListener {
                     val lit = display?.state == Display.STATE_ON
                     if (lit && litAt == 0L) litAt = nowMs
                     // and until the curtain is down, or the light would begin behind it
-                    val late = if (litAt > 0L) nowMs - litAt >= MotionConfig.CURTAIN_PROOF_MAX_MS else waited >= MotionConfig.DARK_WAIT_MAX_MS
+                    if (lit) litFrames++
+                    val late = if (litAt > 0L) nowMs - litAt >= MotionConfig.CURTAIN_PROOF_MAX_MS && litFrames > MotionConfig.CURTAIN_PROOF_FRAMES else waited >= MotionConfig.DARK_WAIT_MAX_MS
                     if ((lit && !curtain.up) || late) {
                         val proven = !curtain.up
                         curtain.lower()
