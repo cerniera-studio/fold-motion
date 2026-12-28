@@ -52,7 +52,8 @@ class LockLight : AccessibilityService() {
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT
             ).apply {
-                alpha = MotionConfig.IDLE_WINDOW_ALPHA
+                // Trusted here, so always solid: at rest it draws nothing, and its black never fades in
+                alpha = 1f
                 setFitInsetsTypes(0)
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
                 title = "FoldMotionLockLight"

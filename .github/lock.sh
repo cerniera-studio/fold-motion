@@ -26,6 +26,8 @@ b=[x for x in re.split(r'\n  Window #',sys.stdin.read()) if '$1' in x.split('\n'
 if not b: print('none'); sys.exit()
 m=re.search(r'mAttrs=\{\(\d+,\d+\)\(([^)]*)\)',b[0]); print('rest' if m and m.group(1)=='1x1' else 'covering')"; }
 access() { if [ "$1" = on ]; then adb shell settings put secure enabled_accessibility_services $SVC; adb shell settings put secure accessibility_enabled 1; else adb shell settings delete secure enabled_accessibility_services; adb shell settings put secure accessibility_enabled 0; fi; sleep 3; }
+# Until the light has ended: the slowed light on a slow emulator has no fixed length. A light that never ends still fails
+ended() { for i in $(seq 1 45); do [ "$(size FoldMotionLockLight)$(size FoldMotionOverlay)" = restrest ] && log | grep -q "Reveal d" && break; sleep 1; done; sleep 1; }
 NOPIN=
 unlock() { adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 2; [ -z "$NOPIN" ] && { adb shell input text 1234; adb shell input keyevent 66; }; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 1; }
 # style, and how much slower than life (so that a screenshot lands inside the light)
@@ -50,7 +52,7 @@ for style in FANALE_REVERSE FANALE CIRCUITO TRAVASO; do
   hinge 90; sleep 0.4; hinge 180
   for i in 1 2 3 4 5 6; do sleep 0.7; shot $style-$i; done
   locked && note "$style: still locked while the light plays" || fail "$style: the lock went while the light played"
-  sleep 8; log > shots/$style-log.txt
+  ended; log > shots/$style-log.txt
   grep -q "Revealing over the lock screen" shots/$style-log.txt && note "$style: the opening plays over the lock screen" || fail "$style: no opening over the lock screen"
   grep -q "Reveal done" shots/$style-log.txt || fail "$style: the opening never finished"
   [ "$(size FoldMotionLockLight)" = rest ] && note "$style: nothing left behind" || fail "$style: the light stayed on the lock screen"
@@ -58,7 +60,7 @@ for style in FANALE_REVERSE FANALE CIRCUITO TRAVASO; do
 done
 
 # Opened straight from sleep, at life speed
-start FANALE_REVERSE 1 on; shut_locked asleep asleep; hinge 180; sleep 1; shot asleep-1; sleep 6; log > shots/asleep-log.txt; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; shot asleep-after
+start FANALE_REVERSE 1 on; shut_locked asleep asleep; hinge 180; sleep 1; shot asleep-1; ended; log > shots/asleep-log.txt; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; shot asleep-after
 grep -q "Revealing over the lock screen" shots/asleep-log.txt && note "asleep: opens onto the lock screen with the light" || fail "asleep: no opening ($(grep -oE 'the phone stayed asleep' shots/asleep-log.txt | head -1))"
 [ "$(size FoldMotionLockLight)" = rest ] || fail "asleep: the light stayed"
 
@@ -70,7 +72,7 @@ for i in 1 2 3 4; do adb shell input swipe 1100 1500 1100 300 $((i*150)); sleep 
 if adb logcat -d | grep -q "Bouncer is showing"; then
   [ "$(size FoldMotionLockLight)" = covering ] && note "touch: a swipe during the light brings up the PIN beneath it" || fail "touch: the light was over before the swipe landed, so the test says nothing"
 else fail "touch: a swipe during the light never reached the lock"; fi
-sleep 14; [ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
+for i in $(seq 1 40); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; log > shots/touch-log.txt; [ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
 adb shell settings put global animator_duration_scale 1; unlock
 locked && fail "touch: the PIN didn't open the phone afterwards" || note "touch: the PIN opens the phone as ever"
 
@@ -79,7 +81,7 @@ locked && fail "touch: the PIN didn't open the phone afterwards" || note "touch:
 adb shell locksettings clear --old 1234; NOPIN=1
 start FANALE_REVERSE 12 on; shut_locked awake mid-light; hinge 180; sleep 2; adb shell wm dismiss-keyguard; sleep 2
 [ "$(size FoldMotionLockLight)" = covering ] || fail "mid-light: unlocking cut the light short"
-sleep 14; log > shots/mid-log.txt; shot mid-after
+ended; log > shots/mid-log.txt; shot mid-after
 locked && fail "mid-light: still locked" || note "mid-light: unlocked beneath the light, which played to its end"
 grep -q "Reveal done" shots/mid-log.txt || fail "mid-light: the opening never finished"
 [ "$(size FoldMotionLockLight)" = rest ] || fail "mid-light: the light stayed"
@@ -88,9 +90,9 @@ grep -q "Reveal done" shots/mid-log.txt || fail "mid-light: the opening never fi
 # the cover is woken and unlocked before opening, as he does
 start FANALE_REVERSE 1 on; hinge 0; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 3
 locked && fail "unlocked: the cover never unlocked, so the test says nothing"
-hinge 180; sleep 5; log > shots/unlocked-log.txt
+hinge 180; ended; log > shots/unlocked-log.txt
 grep -q "over the lock screen (display" shots/unlocked-log.txt && fail "unlocked: took itself for locked"
-grep -q "Revealing (display" shots/unlocked-log.txt && grep -q "Reveal done" shots/unlocked-log.txt && note "unlocked: the opening plays in its own window, as before" || fail "unlocked: no ordinary opening"
+grep -q "Revealing above, already unlocked (display" shots/unlocked-log.txt && grep -q "Reveal done" shots/unlocked-log.txt && note "unlocked: the opening plays, above any app that hides overlays" || fail "unlocked: no ordinary opening"
 [ "$(size FoldMotionLockLight)$(size FoldMotionOverlay)" = restrest ] || fail "unlocked: something stayed"
 
 # The settings on the cover, both ways round: the switch, the access and its sheet

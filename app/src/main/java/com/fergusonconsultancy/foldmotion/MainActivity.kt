@@ -496,6 +496,7 @@ class MainActivity : Activity(), SensorEventListener {
             appendLine("Rim ${MotionConfig.RIM.label.lowercase()}, Concentrato ${if (MotionConfig.concentrato(this@MainActivity)) "on" else "off"}")
             appendLine("Lock screen: ${if (lockOn) "on" else "off"}, access ${if (lockStopped) "allowed but stopped" else if (lockAllowed) "allowed" else "not given"}")
             appendLine(Status.describeOpenings(this@MainActivity))
+            appendLine(Status.describeUnclean(this@MainActivity))
             appendLine(Ambient.describe(this@MainActivity))
             appendLine("Starts after a restart: " + if (AutoStart.isEnabled(this@MainActivity)) "on" else "off")
             appendLine("Service last started: ${Status.describe(this@MainActivity, Status.STARTED)}")
