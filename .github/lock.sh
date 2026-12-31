@@ -28,12 +28,14 @@ grep -q "Revealing over the lock screen" shots/asleep-log.txt && note "asleep: o
 
 # A swipe during the light reaches the lock beneath it. Android's log is the witness: its PIN pad is
 # hidden from screenshots (they come out black), and this emulator is too slow to time a PIN by.
-start FANALE_REVERSE 12 on; shut_locked awake touch; hinge 180; sleep 1.5; adb logcat -c
-# At 2 frames a second the lock screen can drop a swipe, so up to four; were the glass taking touches, none would land
-for i in 1 2 3 4; do adb shell input swipe 1100 1500 1100 300 $((i*150)); sleep 1.2; adb logcat -d | grep -q "Bouncer is showing" && break; done
-if adb logcat -d | grep -q "Bouncer is showing"; then
-  [ "$(size FoldMotionLockLight)" = covering ] && note "touch: a swipe during the light brings up the PIN beneath it" || fail "touch: the light was over before the swipe landed, so the test says nothing"
-else fail "touch: a swipe during the light never reached the lock"; fi
+# A stalled emulator drops them all, so the whole of it is tried up to three times
+for try in 1 2 3; do
+  start FANALE_REVERSE 12 on; shut_locked awake touch; hinge 180; sleep 1.5; adb logcat -c
+  # At 2 frames a second the lock screen can drop a swipe, so up to four; were the glass taking touches, none would land
+  for i in 1 2 3 4; do adb shell input swipe 1100 1500 1100 300 $((i*150)); sleep 1.2; adb logcat -d | grep -q "Bouncer is showing" && break; done
+  adb logcat -d | grep -q "Bouncer is showing" && [ "$(size FoldMotionLockLight)" = covering ] && { TOUCH=yes; break; }
+done
+[ "$TOUCH" = yes ] && note "touch: a swipe during the light brings up the PIN beneath it" || fail "touch: no swipe reached the lock during the light, in three tries"
 for i in $(seq 1 40); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; log > shots/touch-log.txt; [ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
 adb shell settings put global animator_duration_scale 1; unlock
 # Typed too soon for a stalled emulator's PIN pad, the digits are lost: once more

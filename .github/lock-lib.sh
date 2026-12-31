@@ -33,10 +33,14 @@ unlock() { adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismis
 # The access goes first: Android restarts the app for it after a force-stop, and that copy of the app then
 # wrote its own settings over the ones laid down here (why the settings were sometimes found empty)
 start() {
+  for go in 1 2 3; do lay "$@"; log | grep -q "Service started" && return 0; note "$1: the app hadn't started its service, set up again"; done
+  fail "$1: the service never started, so the test says nothing"
+}
+lay() {
   access off
   hinge 180; sleep 1; unlock; adb shell am force-stop $PKG
   adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 3; adb shell am force-stop $PKG
-  printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name=\"auto_start\" value=\"true\" /><string name=\"style\">$1</string><string name=\"opening_effect\">$1</string><string name=\"closing_effect\">$1</string></map>" | adb exec-in run-as $PKG sh -c "cat > shared_prefs/fold_motion.xml"
+  printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name=\"auto_start\" value=\"true\" /><string name=\"style\">$1</string><string name=\"opening_effect\">$1</string><string name=\"closing_effect\">$1</string></map>" | adb exec-in run-as $PKG sh -c "mkdir -p shared_prefs; cat > shared_prefs/fold_motion.xml"
   adb shell settings put global animator_duration_scale $2
   adb install -r "$APK" >/dev/null; adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 5; access off; access $3
   adb shell input keyevent KEYCODE_HOME; sleep 1; hinge 179; sleep 0.5; hinge 180; sleep 1
