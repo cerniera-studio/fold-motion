@@ -1,0 +1,3 @@
+::notice::return FANALE_REVERSE-0: the close finishes over the lock screen (from the left edge, 1080x2092)
+::notice::return FANALE_REVERSE-0: nothing left behind
+::notice::return FANALE_REVERSE-0: the lamp is seen over the clock (1220 red points, 0 after)
