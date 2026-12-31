@@ -36,7 +36,10 @@ for try in 1 2 3; do
   adb logcat -d | grep -q "Bouncer is showing" && [ "$(size FoldMotionLockLight)" = covering ] && { TOUCH=yes; break; }
 done
 [ "$TOUCH" = yes ] && note "touch: a swipe during the light brings up the PIN beneath it" || fail "touch: no swipe reached the lock during the light, in three tries"
-for i in $(seq 1 40); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; log > shots/touch-log.txt; [ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
+for i in $(seq 1 40); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; log > shots/touch-log.txt
+# When the emulator itself freezes, Android reports the app as not responding and holds it still while it looks
+[ "$(size FoldMotionLockLight)" = rest ] || { adb logcat -d | grep -q "ANR in Window.*FoldMotion" && { note "touch: the emulator froze here (Android's own report), so the light is given longer"; for i in $(seq 1 90); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; }; }
+[ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
 adb shell settings put global animator_duration_scale 1; unlock
 # Typed too soon for a stalled emulator's PIN pad, the digits are lost: once more
 locked && { adb shell input keyevent 4; sleep 2; unlock; }

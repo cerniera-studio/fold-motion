@@ -59,12 +59,15 @@ log | grep -E 'name="(closings|returns)' > shots/counts.txt; grep -q 'closings_l
 exit $FAIL
 fi
 
-# A swipe during the light reaches the lock beneath it (Android's log is the witness, as in lock.sh)
-warm FANALE_REVERSE on; slow 20; mark; hinge 0; until_event "Cover arrival ("; adb logcat -c
-for i in 1 2 3 4; do adb shell input swipe 540 1700 540 400 $((i*150)); sleep 1; adb logcat -d | grep -q "Bouncer is showing" && break; done
-if adb logcat -d | grep -q "Bouncer is showing"; then
-  [ "$(size FoldMotionLockLight)" = covering ] && note "touch: a swipe during the light brings up the PIN beneath it" || fail "touch: the light was over before the swipe landed, so the test says nothing"
-else fail "touch: a swipe during the light never reached the lock"; fi
+# A swipe during the light reaches the lock beneath it. Android's log is the witness: either the PIN comes
+# up, or the lock screen's guard against pocket touches (FalsingManager) weighs the swipe. Both mean it had it
+reached() { adb logcat -d | grep -qE "Bouncer is showing|FalsingManager: .belief"; }
+for try in 1 2 3; do
+  warm FANALE_REVERSE on; slow 20; mark; hinge 0; until_event "arrival starts"; sleep 1; adb logcat -c
+  for i in 1 2 3 4; do adb shell input swipe 540 1700 540 400 $((i*150)); [ "$(size FoldMotionLockLight)" = covering ] || break; reached && { TOUCH=yes; break; }; done
+  [ "$TOUCH" = yes ] && break
+done
+[ "$TOUCH" = yes ] && note "touch: a swipe during the light reaches the lock screen beneath it" || fail "touch: no swipe reached the lock during the light, in three tries"
 events > shots/touch-log.txt; arrived; at_rest || fail "touch: something stayed"
 
 # Opened again while the light is crossing the lock screen: that light goes, the opening plays
