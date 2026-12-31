@@ -30,7 +30,10 @@ ended() { for i in $(seq 1 45); do [ "$(size FoldMotionLockLight)$(size FoldMoti
 NOPIN=
 unlock() { adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 2; [ -z "$NOPIN" ] && { adb shell input text 1234; adb shell input keyevent 66; }; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 1; }
 # style, and how much slower than life (so that a screenshot lands inside the light)
+# The access goes first: Android restarts the app for it after a force-stop, and that copy of the app then
+# wrote its own settings over the ones laid down here (why the settings were sometimes found empty)
 start() {
+  access off
   hinge 180; sleep 1; unlock; adb shell am force-stop $PKG
   adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 3; adb shell am force-stop $PKG
   printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name=\"auto_start\" value=\"true\" /><string name=\"style\">$1</string><string name=\"opening_effect\">$1</string><string name=\"closing_effect\">$1</string></map>" | adb exec-in run-as $PKG sh -c "cat > shared_prefs/fold_motion.xml"

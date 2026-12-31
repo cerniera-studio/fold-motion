@@ -363,6 +363,8 @@ class FoldMotionService : Service(), SensorEventListener {
             if (inner == notifiedInner) {
                 // Turned while it opens: the light is drawn to the screen's new shape
                 if (inner && phase == Phase.REVEALING) fitToMain()
+                // A lock screen stands upright whichever way the page beneath was turned
+                if (!inner && phase == Phase.COVER_POUR) fitToCover()
                 return
             }
             notifiedInner = inner
@@ -969,31 +971,19 @@ class FoldMotionService : Service(), SensorEventListener {
             setActiveWindow(false)
             glass = above
         }
-        val display = getSystemService(android.hardware.display.DisplayManager::class.java)
-            .getDisplay(android.view.Display.DEFAULT_DISPLAY)
-        @Suppress("DEPRECATION")
-        val size = android.graphics.Point().also { display.getRealSize(it) }
-        // Closed like a book, the spine is on the cover's left; turned, it moves with the turn
-        val edge = when (display.rotation) {
-            android.view.Surface.ROTATION_90 -> 3
-            android.view.Surface.ROTATION_180 -> 2
-            android.view.Surface.ROTATION_270 -> 1
-            else -> 0
-        }
         val v = overlay ?: run { finish(); return }
         v.creaseAcross = false
-        v.coverHingeEdge = edge
         v.coverPour = true
         v.mode = FoldOverlayView.Mode.OPEN
         // The pane may not be the one the close was drawn in: the same light, by the same hour, as full
         v.brightness = MotionConfig.closeBrightness(this)
         v.density = density(closeSlowness)
         java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY).let { hr -> v.setLight(hr, Ambient.darkness(this, hr)) }
-        v.setContentSize(size.x, size.y)
+        val where = fitToCover()
         v.show(1f)
         val lamp = MotionConfig.CLOSING_EFFECT != MotionConfig.Effect.TRAVASO
         revealMs = (if (lamp) MotionConfig.COVER_LAMP_MS else MotionConfig.COVER_POUR_MS) * animScale().coerceAtLeast(0.01f)
-        EventLog.add(this, "Cover arrival (${MotionConfig.CLOSING_EFFECT.name.lowercase()}) from the ${listOf("left", "top", "right", "bottom")[edge]} edge, ${size.x}x${size.y}" +
+        EventLog.add(this, "Cover arrival (${MotionConfig.CLOSING_EFFECT.name.lowercase()}) from the $where" +
             (if (locked) ", over the lock screen" else "") + if (woken) ", as the cover woke" else "")
         stats.reset()
         panelLit = false
@@ -1004,6 +994,28 @@ class FoldMotionService : Service(), SensorEventListener {
         mainHandler.postDelayed(coverDeadline, MotionConfig.COVER_SETTLE_MS + revealMs.toLong() + MotionConfig.COVER_GRACE_MS)
         logWindow("at the cover pour")
         mainHandler.postDelayed({ if (phase == Phase.COVER_POUR) logWindow("during the hold") }, 150)
+    }
+
+    /**
+     * The cover as it is held now, for the light to be drawn to, and which edge the hinge is on.
+     * Read again as the light starts and whenever the cover turns: shut sideways, the page is still
+     * turned at the switch, and the lock screen that follows stands upright.
+     */
+    private fun fitToCover(): String {
+        val v = overlay ?: return ""
+        val display = getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
+        @Suppress("DEPRECATION")
+        val size = android.graphics.Point().also { display.getRealSize(it) }
+        // Closed like a book, the spine is on the cover's left; turned, it moves with the turn
+        val edge = when (display.rotation) {
+            android.view.Surface.ROTATION_90 -> 3
+            android.view.Surface.ROTATION_180 -> 2
+            android.view.Surface.ROTATION_270 -> 1
+            else -> 0
+        }
+        v.coverHingeEdge = edge
+        v.setContentSize(size.x, size.y)
+        return "${listOf("left", "top", "right", "bottom")[edge]} edge, ${size.x}x${size.y}"
     }
 
     private fun startClose(now: Long, scale: Float, fromHalf: Boolean = false) {
@@ -1348,7 +1360,7 @@ class FoldMotionService : Service(), SensorEventListener {
                     // so its state says nothing about the cover glass: wait a fixed settle instead
                     if (waited >= MotionConfig.COVER_SETTLE_MS) {
                         panelLit = true
-                        EventLog.add(this, "Cover held ${waited}ms to light, arrival starts")
+                        EventLog.add(this, "Cover held ${waited}ms to light, arrival starts at the ${fitToCover()}")
                         phaseAt = SystemClock.uptimeMillis()
                         mainHandler.removeCallbacks(coverDeadline)
                         mainHandler.postDelayed(coverDeadline, revealMs.toLong() + MotionConfig.COVER_GRACE_MS)

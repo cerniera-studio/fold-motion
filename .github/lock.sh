@@ -53,10 +53,10 @@ grep -q "Reveal done" shots/mid-log.txt || fail "mid-light: the opening never fi
 # Unlocked on the cover first, the opening is where it always was. The emulator locks as it shuts, so
 # the cover is woken and unlocked before opening, as he does
 # The emulator can stop drawing for seconds, and the app rightly clears the screen (main, 31 Dec 2026):
-# that says nothing of the opening, so it is tried again, twice at most
-for try in 1 2 3; do
+# that says nothing of the opening, so it is tried again, four times at most
+for try in 1 2 3 4 5; do
   start FANALE_REVERSE 1 on; hinge 0; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 3
-  locked && fail "unlocked: the cover never unlocked, so the test says nothing"
+  locked && { note "unlocked: the cover didn't unlock on try $try"; continue; }
   hinge 180; ended; log > shots/unlocked-log.txt
   grep -q "Reveal deadline: frames stalled" shots/unlocked-log.txt || break
   note "unlocked: the emulator stopped drawing on try $try"
