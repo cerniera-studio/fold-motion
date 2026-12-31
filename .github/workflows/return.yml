@@ -12,12 +12,13 @@ permissions:
 jobs:
   return:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: android16, api: 36, gpu: guest }
+          - { name: android16-styles, part: styles, api: 36, gpu: guest }
+          - { name: android16-lock, part: lock, api: 36, gpu: guest }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,7 +55,7 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: false
-          script: bash .github/return.sh
+          script: PART=${{ matrix.part }} bash .github/return.sh
 
       - name: Publish screenshots to a screens branch
         if: always()

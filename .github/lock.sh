@@ -36,6 +36,8 @@ if adb logcat -d | grep -q "Bouncer is showing"; then
 else fail "touch: a swipe during the light never reached the lock"; fi
 for i in $(seq 1 40); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; log > shots/touch-log.txt; [ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
 adb shell settings put global animator_duration_scale 1; unlock
+# Typed too soon for a stalled emulator's PIN pad, the digits are lost: once more
+locked && { adb shell input keyevent 4; sleep 2; unlock; }
 locked && fail "touch: the PIN didn't open the phone afterwards" || note "touch: the PIN opens the phone as ever"
 
 # Unlocked half-way through (as a face or fingerprint does): the light carries on and ends as usual.

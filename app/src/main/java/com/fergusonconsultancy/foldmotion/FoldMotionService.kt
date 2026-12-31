@@ -245,11 +245,13 @@ class FoldMotionService : Service(), SensorEventListener {
     }
 
     /** What the cover settled to once shut: read a moment later, as Android can lock just after the switch. */
-    private var shutAt = 0L
+    private var sleptBefore = 0L
+    /** Time spent asleep since the phone started: one clock runs through sleep, the other stops. */
+    private fun slept() = SystemClock.elapsedRealtime() - SystemClock.uptimeMillis()
     private val countShut = Runnable {
         if (notifiedInner) return@Runnable
-        // Asleep in between, so this ran late: the cover had gone dark
-        val dark = !isInteractive() || SystemClock.elapsedRealtime() - shutAt > 2 * MotionConfig.SHUT_LOOK_MS
+        // Asleep in between: the cover had gone dark, even if it is lit by the time this runs
+        val dark = !isInteractive() || slept() - sleptBefore > MotionConfig.SHUT_LOOK_MS
         Status.countClosing(this, dark, lockedNow())
     }
 
@@ -400,7 +402,7 @@ class FoldMotionService : Service(), SensorEventListener {
                 "no black was waiting (${phase.name.lowercase()}, ${if (lastCoverAt > 0L) "${now - lastCoverAt}ms after closing" else "first opening"})")
             if (!inner) {
                 lastCoverAt = now
-                shutAt = SystemClock.elapsedRealtime()
+                sleptBefore = slept()
                 mainHandler.removeCallbacks(countShut)
                 mainHandler.postDelayed(countShut, MotionConfig.SHUT_LOOK_MS)
             } else returnFrom = 0L

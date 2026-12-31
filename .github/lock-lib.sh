@@ -4,6 +4,8 @@ PKG=com.fergusonconsultancy.foldmotion; SVC=$PKG/$PKG.LockLight; FAIL=0
 mkdir -p shots; out=shots/$NAME.txt; : > $out
 note() { echo "::notice::$NAME $*" | tee -a $out; }
 fail() { echo "::error::$NAME $*" | tee -a $out; FAIL=1; }
+# An adb command can hang for good on a busy emulator, and took a whole run with it (31 Dec 2026)
+adb() { timeout -k 5 150 adb "$@"; }
 for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 40
 APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
 adb install -r "$APK"
