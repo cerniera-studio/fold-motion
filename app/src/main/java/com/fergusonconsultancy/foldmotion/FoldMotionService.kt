@@ -227,6 +227,34 @@ class FoldMotionService : Service(), SensorEventListener {
         }
     }
 
+    /**
+     * Ritorno, the return (31 Dec 2026): when a close was shut whose light has not yet reached the
+     * cover, because the cover was dark. If it lights within [MotionConfig.RETURN_WAIT_MS], the light
+     * still arrives; later than that the fold is over, and waking the phone is only waking the phone.
+     * On the clock that runs through sleep. 0 when nothing is owed.
+     */
+    private var returnFrom = 0L
+    private fun returnDue() = returnFrom != 0L && SystemClock.elapsedRealtime() - returnFrom <= MotionConfig.RETURN_WAIT_MS
+
+    /** The light on the cover must never outlast its time, least of all over the lock screen. */
+    private val coverDeadline = Runnable {
+        if (phase == Phase.COVER_POUR) {
+            EventLog.add(this, "Cover deadline: frames stalled, cover cleared")
+            finish()
+        }
+    }
+
+    /** What the cover settled to once shut: read a moment later, as Android can lock just after the switch. */
+    private var sleptBefore = 0L
+    /** Time spent asleep since the phone started: one clock runs through sleep, the other stops. */
+    private fun slept() = SystemClock.elapsedRealtime() - SystemClock.uptimeMillis()
+    private val countShut = Runnable {
+        if (notifiedInner) return@Runnable
+        // Asleep in between: the cover had gone dark, even if it is lit by the time this runs
+        val dark = !isInteractive() || slept() - sleptBefore > MotionConfig.SHUT_LOOK_MS
+        Status.countClosing(this, dark, lockedNow())
+    }
+
     /** Half-folded and held: the screen goes back to the app. */
     private fun rest(from: Float) {
         awaitingHinge = false
@@ -302,11 +330,20 @@ class FoldMotionService : Service(), SensorEventListener {
                 // on change (three positions), so the cost is negligible.
                 Intent.ACTION_SCREEN_OFF -> {
                     Ambient.stop(sensorManager)
+                    // Shut, and dark before the light could cross: owed, if the cover lights straight away
+                    if (!isInteractive() && (phase == Phase.PLAYING || phase == Phase.HOLDING || (phase == Phase.COVER_POUR && !panelLit)) &&
+                        MotionConfig.CLOSING_EFFECT in COVER_EFFECTS) returnFrom = SystemClock.elapsedRealtime()
                     // Heard late, after the phone has woken again, it must not cut an opening short
                     if (phase != Phase.ARMED && phase != Phase.AWAIT_UNLOCK && !isInteractive()) finish()
                     EventLog.add(context, "Screen off (still listening for the hinge)")
                 }
-                Intent.ACTION_SCREEN_ON -> { startListening(); if (phase == Phase.IDLE) setCurtain(); Ambient.start(sensorManager); EventLog.add(context, "Screen on") }
+                Intent.ACTION_SCREEN_ON -> {
+                    startListening()
+                    if (phase == Phase.IDLE) setCurtain()
+                    Ambient.start(sensorManager)
+                    EventLog.add(context, "Screen on")
+                    if (phase == Phase.IDLE && !notifiedInner && returnDue()) startCoverPour(woken = true)
+                }
                 Intent.ACTION_USER_PRESENT -> {
                     if (phase == Phase.AWAIT_UNLOCK) {
                         EventLog.add(context, "Unlocked: reveal starts now")
@@ -326,6 +363,8 @@ class FoldMotionService : Service(), SensorEventListener {
             if (inner == notifiedInner) {
                 // Turned while it opens: the light is drawn to the screen's new shape
                 if (inner && phase == Phase.REVEALING) fitToMain()
+                // A lock screen stands upright whichever way the page beneath was turned
+                if (!inner && phase == Phase.COVER_POUR) fitToCover()
                 return
             }
             notifiedInner = inner
@@ -336,7 +375,7 @@ class FoldMotionService : Service(), SensorEventListener {
             // Every transition carries on onto the cover (27 Nov 2026), as Travaso does
             // So does one shut from Flex Mode, whose light had already left the main screen
             val pourDue = !inner && MotionConfig.CLOSING_EFFECT in COVER_EFFECTS && animScale() > 0f &&
-                (phase == Phase.PLAYING || phase == Phase.HOLDING || restingHalf)
+                (phase == Phase.PLAYING || phase == Phase.HOLDING || restingHalf || returnDue())
             restingHalf = false
             if (!inner) {
                 // Scatto: a close with no transition (or one cut short before its climax) is still felt
@@ -363,7 +402,12 @@ class FoldMotionService : Service(), SensorEventListener {
             recordSwitch(inner)
             if (inner && !curtain.up && animScale() > 0f) Status.uncleanOpening(this@FoldMotionService,
                 "no black was waiting (${phase.name.lowercase()}, ${if (lastCoverAt > 0L) "${now - lastCoverAt}ms after closing" else "first opening"})")
-            if (!inner) lastCoverAt = now
+            if (!inner) {
+                lastCoverAt = now
+                sleptBefore = slept()
+                mainHandler.removeCallbacks(countShut)
+                mainHandler.postDelayed(countShut, MotionConfig.SHUT_LOOK_MS)
+            } else returnFrom = 0L
             if (inner) Status.countOpening(this@FoldMotionService, lockedNow())
             if (inner) { lastInnerSwitchAt = now; noteMain() }
             // Opened again while the light was still crossing the cover: that light is over, and this
@@ -372,8 +416,10 @@ class FoldMotionService : Service(), SensorEventListener {
                 EventLog.add(this@FoldMotionService, "Opened again during the cover's arrival")
                 overlay?.coverPour = false
                 overlay?.clearAll()
+                mainHandler.removeCallbacks(coverDeadline)
                 phase = Phase.IDLE
                 setActiveWindow(false)
+                glass = own
             }
             if (inner && phase == Phase.ARMED) {
                 // Reveal straight away; no waiting on the panel, which stalled on 14 Oct
@@ -407,7 +453,8 @@ class FoldMotionService : Service(), SensorEventListener {
                 return
             }
             // The curtain waits from the moment the cover shows, not once its light has finished
-            if (pourDue) { startCoverPour(); setCurtain(); return }
+            // and before it begins, so a quick reopening finds it there
+            if (pourDue) { setCurtain(); startCoverPour(); return }
             // Otherwise the arriving screen is always clean
             finish()
         }
@@ -483,6 +530,8 @@ class FoldMotionService : Service(), SensorEventListener {
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
         mainHandler.removeCallbacks(curtainDown)
         mainHandler.removeCallbacks(curtainCheck)
+        mainHandler.removeCallbacks(countShut)
+        mainHandler.removeCallbacks(coverDeadline)
         curtain.lower()
         LockLight.onChange = null
         runCatching { unregisterReceiver(screenReceiver) }
@@ -877,11 +926,6 @@ class FoldMotionService : Service(), SensorEventListener {
         }
     }
 
-    /**
-     * Travaso's second vessel (27 Nov 2026): once a close has switched to the cover, the liquid
-     * pours onto it from the hinge edge. Only when the cover lights unlocked (an app continued
-     * on the cover): the lock screen sits above every app overlay, so a pour there would be hidden.
-     */
     /** Diagnostics (27 Nov 2026): the window's real state, for when the black fails to cover. */
     private fun logWindow(label: String) {
         val v = overlay ?: return
@@ -896,17 +940,71 @@ class FoldMotionService : Service(), SensorEventListener {
             "shown ${v.isShown}, attached ${v.isAttachedToWindow}, display ${v.display?.displayId ?: -1} state ${v.display?.state ?: -1}")
     }
 
-    private fun startCoverPour() {
-        val locked = runCatching {
-            getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
-        }.getOrDefault(true)
-        if (!isInteractive() || locked) {
-            EventLog.add(this, "Cover ${if (!isInteractive()) "off" else "locked"}: no arrival onto it")
+    /**
+     * The second vessel (27 Nov 2026): once a close has switched to the cover, its light comes back
+     * out of the hinge and crosses it.
+     *
+     * Ritorno (31 Dec 2026): onto a locked cover too. The lock screen lies above every ordinary
+     * overlay, so with Chiavistello's access the light is drawn in the pane above it, whether the
+     * cover is locked or not: Android can lock it a moment after the switch, half-way through the
+     * light. It is light alone, never black, so the clock is readable under it from first to last,
+     * and no touch is held. Without the access, only an unlocked cover, as before.
+     */
+    private fun startCoverPour(woken: Boolean = false) {
+        val locked = lockedNow()
+        val above = lockGlass()
+        if (!isInteractive()) {
+            // Never lit for its own sake: a dark cover stays dark, but if it is just about to light, wait
+            if (!returnDue()) returnFrom = SystemClock.elapsedRealtime()
+            EventLog.add(this, "Cover dark: the light waits ${MotionConfig.RETURN_WAIT_MS}ms for it")
             finish()
             return
         }
-        val display = getSystemService(android.hardware.display.DisplayManager::class.java)
-            .getDisplay(android.view.Display.DEFAULT_DISPLAY)
+        returnFrom = 0L
+        if (locked && above == null) {
+            EventLog.add(this, "Cover locked, and drawing over it isn't allowed: no arrival")
+            finish()
+            return
+        }
+        if (above != null && glass !== above) {
+            // The close's black goes with the pane it was drawn in; the cover arrives untouched
+            overlay?.clearAll()
+            setActiveWindow(false)
+            glass = above
+        }
+        val v = overlay ?: run { finish(); return }
+        v.creaseAcross = false
+        v.coverPour = true
+        v.mode = FoldOverlayView.Mode.OPEN
+        // The pane may not be the one the close was drawn in: the same light, by the same hour, as full
+        v.brightness = MotionConfig.closeBrightness(this)
+        v.density = density(closeSlowness)
+        java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY).let { hr -> v.setLight(hr, Ambient.darkness(this, hr)) }
+        val where = fitToCover()
+        v.show(1f)
+        val lamp = MotionConfig.CLOSING_EFFECT != MotionConfig.Effect.TRAVASO
+        revealMs = (if (lamp) MotionConfig.COVER_LAMP_MS else MotionConfig.COVER_POUR_MS) * animScale().coerceAtLeast(0.01f)
+        EventLog.add(this, "Cover arrival (${MotionConfig.CLOSING_EFFECT.name.lowercase()}) from the $where" +
+            (if (locked) ", over the lock screen" else "") + if (woken) ", as the cover woke" else "")
+        stats.reset()
+        panelLit = false
+        // Woken: the glass is already lit, so there is nothing to wait for
+        panelWaitFrom = SystemClock.uptimeMillis() - if (woken) MotionConfig.COVER_SETTLE_MS else 0L
+        enter(Phase.COVER_POUR)
+        mainHandler.removeCallbacks(coverDeadline)
+        mainHandler.postDelayed(coverDeadline, MotionConfig.COVER_SETTLE_MS + revealMs.toLong() + MotionConfig.COVER_GRACE_MS)
+        logWindow("at the cover pour")
+        mainHandler.postDelayed({ if (phase == Phase.COVER_POUR) logWindow("during the hold") }, 150)
+    }
+
+    /**
+     * The cover as it is held now, for the light to be drawn to, and which edge the hinge is on.
+     * Read again as the light starts and whenever the cover turns: shut sideways, the page is still
+     * turned at the switch, and the lock screen that follows stands upright.
+     */
+    private fun fitToCover(): String {
+        val v = overlay ?: return ""
+        val display = getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
         @Suppress("DEPRECATION")
         val size = android.graphics.Point().also { display.getRealSize(it) }
         // Closed like a book, the spine is on the cover's left; turned, it moves with the turn
@@ -916,26 +1014,14 @@ class FoldMotionService : Service(), SensorEventListener {
             android.view.Surface.ROTATION_270 -> 1
             else -> 0
         }
-        val v = overlay ?: run { finish(); return }
-        v.creaseAcross = false
         v.coverHingeEdge = edge
-        v.coverPour = true
-        v.mode = FoldOverlayView.Mode.OPEN
         v.setContentSize(size.x, size.y)
-        v.show(1f)
-        val lamp = MotionConfig.CLOSING_EFFECT != MotionConfig.Effect.TRAVASO
-        revealMs = (if (lamp) MotionConfig.COVER_LAMP_MS else MotionConfig.COVER_POUR_MS) * animScale().coerceAtLeast(0.01f)
-        EventLog.add(this, "Cover arrival (${MotionConfig.CLOSING_EFFECT.name.lowercase()}) from the ${listOf("left", "top", "right", "bottom")[edge]} edge, ${size.x}x${size.y}")
-        stats.reset()
-        panelLit = false
-        panelWaitFrom = SystemClock.uptimeMillis()
-        enter(Phase.COVER_POUR)
-        logWindow("at the cover pour")
-        mainHandler.postDelayed({ if (phase == Phase.COVER_POUR) logWindow("during the hold") }, 150)
+        return "${listOf("left", "top", "right", "bottom")[edge]} edge, ${size.x}x${size.y}"
     }
 
     private fun startClose(now: Long, scale: Float, fromHalf: Boolean = false) {
         restingHalf = false
+        returnFrom = 0L
         MotionConfig.resolveRim(this)
         overlay?.mode = FoldOverlayView.Mode.CLOSE
         overlay?.creaseAcross = creaseRunsAcross()
@@ -1275,8 +1361,10 @@ class FoldMotionService : Service(), SensorEventListener {
                     // so its state says nothing about the cover glass: wait a fixed settle instead
                     if (waited >= MotionConfig.COVER_SETTLE_MS) {
                         panelLit = true
-                        EventLog.add(this, "Cover held ${waited}ms to light, arrival starts")
+                        EventLog.add(this, "Cover held ${waited}ms to light, arrival starts at the ${fitToCover()}")
                         phaseAt = SystemClock.uptimeMillis()
+                        mainHandler.removeCallbacks(coverDeadline)
+                        mainHandler.postDelayed(coverDeadline, revealMs.toLong() + MotionConfig.COVER_GRACE_MS)
                     } else {
                         view.show(1f)
                         Choreographer.getInstance().postFrameCallback(frameCallback)
@@ -1284,10 +1372,13 @@ class FoldMotionService : Service(), SensorEventListener {
                     }
                 }
                 val k = FoldMath.clamp(elapsed() / revealMs)
-                view.show(1f - FoldMath.glide(k))
+                // Android holds an ordinary overlay to 80% here and the pane above the lock to none:
+                // matched, so the cover's light is as strong as it has always been
+                view.show(1f - FoldMath.glide(k), if (glass?.overLock == true) MotionConfig.IDLE_WINDOW_ALPHA else 1f)
                 stats.onFrame(frameTimeNanos)
                 if (k >= 1f) {
                     val r = stats.result()
+                    if (glass?.overLock == true && lockedNow()) Status.countReturn(this)
                     EventLog.add(this, "Cover arrival done" + (r?.let { ", ${it.fps}fps, ${it.dropped} dropped" } ?: ""))
                     finish(); return
                 }
@@ -1313,6 +1404,7 @@ class FoldMotionService : Service(), SensorEventListener {
         mainHandler.removeCallbacks(armDeadline)
         mainHandler.removeCallbacks(unlockDeadline)
         mainHandler.removeCallbacks(wakeCheck)
+        mainHandler.removeCallbacks(coverDeadline)
         wakeFrom = 0L
         overlay?.coverPour = false
         overlay?.clearAll()

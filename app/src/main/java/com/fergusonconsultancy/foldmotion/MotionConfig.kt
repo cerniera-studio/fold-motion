@@ -137,7 +137,8 @@ object MotionConfig {
         context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("follow_room", on).apply()
 
     /**
-     * Chiavistello (26 Dec 2026): the opening plays over the lock screen too. On by default; it
+     * Chiavistello (26 Dec 2026): the opening plays over the lock screen too, and since Ritorno
+     * (31 Dec 2026) a close finishes on a locked cover. On by default; it
      * needs Accessibility access, and without it an opening waits for the unlock as before.
      */
     fun overLock(context: android.content.Context) =
@@ -374,6 +375,15 @@ object MotionConfig {
      * only the pour's last stretch, light in the corners, was ever seen).
      */
     const val COVER_SETTLE_MS = 340L
+
+    /** The cover's light is cleared this long after it should have ended, even if frames stall. */
+    const val COVER_GRACE_MS = 1000L
+
+    /** Ritorno: shut onto a dark cover, how soon it must light for the close to still finish there. */
+    const val RETURN_WAIT_MS = 1500L
+
+    /** Diagnostics: how long after shutting the cover is looked at, to count it locked, dark or open. */
+    const val SHUT_LOOK_MS = 1000L
 
     /**
      * A slow close waits for the hinge to report shut (or for One UI to switch to the cover: on

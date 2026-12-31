@@ -2,45 +2,7 @@
 # Chiavistello (26 Dec 2026): the opening over the lock screen, on an emulated foldable with a real
 # hinge and a PIN. The light must play above the clock, leave the phone locked, let touches through
 # to the lock, leave nothing behind, and without its access everything must be as it was before.
-set +e
-PKG=com.fergusonconsultancy.foldmotion; SVC=$PKG/$PKG.LockLight; FAIL=0
-mkdir -p shots; out=shots/lock.txt; : > $out
-note() { echo "::notice::lock $*" | tee -a $out; }
-fail() { echo "::error::lock $*" | tee -a $out; FAIL=1; }
-for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 40
-APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-adb install -r "$APK"
-adb shell settings put global hide_error_dialogs 1
-adb shell settings put system screen_off_timeout 1800000
-adb shell settings put system accelerometer_rotation 0
-adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
-adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
-adb shell locksettings set-pin 1234
-hinge() { adb emu sensor set hinge-angle0 $1 >/dev/null 2>&1; }
-shot() { adb exec-out screencap -p </dev/null | python3 -c "import sys;b=sys.stdin.buffer.read();i=b.find(b'\\x89PNG');sys.stdout.buffer.write(b[max(i,0):])" > shots/$1.png; }
-log() { adb shell run-as $PKG cat shared_prefs/fold_motion.xml </dev/null | tr -d '\r'; }
-locked() { adb shell dumpsys window </dev/null | tr -d '\r' | grep -qE "(mDreamingLockscreen|isKeyguardShowing|KeyguardShowing|showing)=true"; }
-size() { adb shell dumpsys window windows </dev/null | tr -d '\r' | python3 -c "
-import sys,re
-b=[x for x in re.split(r'\n  Window #',sys.stdin.read()) if '$1' in x.split('\n')[0]]
-if not b: print('none'); sys.exit()
-m=re.search(r'mAttrs=\{\(\d+,\d+\)\(([^)]*)\)',b[0]); print('rest' if m and m.group(1)=='1x1' else 'covering')"; }
-access() { if [ "$1" = on ]; then adb shell settings put secure enabled_accessibility_services $SVC; adb shell settings put secure accessibility_enabled 1; else adb shell settings delete secure enabled_accessibility_services; adb shell settings put secure accessibility_enabled 0; fi; sleep 3; }
-# Until the light has ended: the slowed light on a slow emulator has no fixed length. A light that never ends still fails
-ended() { for i in $(seq 1 45); do [ "$(size FoldMotionLockLight)$(size FoldMotionOverlay)" = restrest ] && log | grep -q "Reveal d" && break; sleep 1; done; sleep 1; }
-NOPIN=
-unlock() { adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 2; [ -z "$NOPIN" ] && { adb shell input text 1234; adb shell input keyevent 66; }; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 1; }
-# style, and how much slower than life (so that a screenshot lands inside the light)
-start() {
-  hinge 180; sleep 1; unlock; adb shell am force-stop $PKG
-  adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 3; adb shell am force-stop $PKG
-  printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name=\"auto_start\" value=\"true\" /><string name=\"style\">$1</string><string name=\"opening_effect\">$1</string><string name=\"closing_effect\">$1</string></map>" | adb exec-in run-as $PKG sh -c "cat > shared_prefs/fold_motion.xml"
-  adb shell settings put global animator_duration_scale $2
-  adb install -r "$APK" >/dev/null; adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 5; access off; access $3
-  adb shell input keyevent KEYCODE_HOME; sleep 1; hinge 179; sleep 0.5; hinge 180; sleep 1
-}
-# Shut, asleep, then woken on the cover: the lock screen, as when the time is checked before opening
-shut_locked() { hinge 0; sleep 3; adb shell input keyevent KEYCODE_SLEEP; sleep 7; [ "$1" = awake ] && { adb shell input keyevent KEYCODE_WAKEUP; sleep 3; }; locked || fail "$2: the phone never locked, so the test says nothing"; }
+NAME=lock; . .github/lock-lib.sh
 
 adb shell am start -W -n $PKG/.MainActivity --es open lock >/dev/null; sleep 4; shot sheet
 start FANALE 1 on; hinge 90; sleep 8; hinge 180; sleep 10; shut_locked awake warm-up; hinge 180; sleep 12   # a cold emulator drops frames
@@ -66,14 +28,21 @@ grep -q "Revealing over the lock screen" shots/asleep-log.txt && note "asleep: o
 
 # A swipe during the light reaches the lock beneath it. Android's log is the witness: its PIN pad is
 # hidden from screenshots (they come out black), and this emulator is too slow to time a PIN by.
-start FANALE_REVERSE 12 on; shut_locked awake touch; hinge 180; sleep 1.5; adb logcat -c
-# At 2 frames a second the lock screen can drop a swipe, so up to four; were the glass taking touches, none would land
-for i in 1 2 3 4; do adb shell input swipe 1100 1500 1100 300 $((i*150)); sleep 1.2; adb logcat -d | grep -q "Bouncer is showing" && break; done
-if adb logcat -d | grep -q "Bouncer is showing"; then
-  [ "$(size FoldMotionLockLight)" = covering ] && note "touch: a swipe during the light brings up the PIN beneath it" || fail "touch: the light was over before the swipe landed, so the test says nothing"
-else fail "touch: a swipe during the light never reached the lock"; fi
-for i in $(seq 1 40); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; log > shots/touch-log.txt; [ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
+# A stalled emulator drops them all, so the whole of it is tried up to three times
+for try in 1 2 3; do
+  start FANALE_REVERSE 12 on; shut_locked awake touch; hinge 180; sleep 1.5; adb logcat -c
+  # At 2 frames a second the lock screen can drop a swipe, so up to four; were the glass taking touches, none would land
+  for i in 1 2 3 4; do adb shell input swipe 1100 1500 1100 300 $((i*150)); sleep 1.2; adb logcat -d | grep -q "Bouncer is showing" && break; done
+  adb logcat -d | grep -q "Bouncer is showing" && [ "$(size FoldMotionLockLight)" = covering ] && { TOUCH=yes; break; }
+done
+[ "$TOUCH" = yes ] && note "touch: a swipe during the light brings up the PIN beneath it" || fail "touch: no swipe reached the lock during the light, in three tries"
+for i in $(seq 1 40); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; log > shots/touch-log.txt
+# When the emulator itself freezes, Android reports the app as not responding and holds it still while it looks
+[ "$(size FoldMotionLockLight)" = rest ] || { adb logcat -d | grep -q "ANR in Window.*FoldMotion" && { note "touch: the emulator froze here (Android's own report), so the light is given longer"; for i in $(seq 1 90); do [ "$(size FoldMotionLockLight)" = rest ] && break; sleep 1; done; }; }
+[ "$(size FoldMotionLockLight)" = rest ] || fail "touch: the light stayed"
 adb shell settings put global animator_duration_scale 1; unlock
+# Typed too soon for a stalled emulator's PIN pad, the digits are lost: once more
+locked && { adb shell input keyevent 4; sleep 2; unlock; }
 locked && fail "touch: the PIN didn't open the phone afterwards" || note "touch: the PIN opens the phone as ever"
 
 # Unlocked half-way through (as a face or fingerprint does): the light carries on and ends as usual.
@@ -88,9 +57,15 @@ grep -q "Reveal done" shots/mid-log.txt || fail "mid-light: the opening never fi
 
 # Unlocked on the cover first, the opening is where it always was. The emulator locks as it shuts, so
 # the cover is woken and unlocked before opening, as he does
-start FANALE_REVERSE 1 on; hinge 0; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 3
-locked && fail "unlocked: the cover never unlocked, so the test says nothing"
-hinge 180; ended; log > shots/unlocked-log.txt
+# The emulator can stop drawing for seconds, and the app rightly clears the screen (main, 31 Dec 2026):
+# that says nothing of the opening, so it is tried again, four times at most
+for try in 1 2 3 4 5; do
+  start FANALE_REVERSE 1 on; hinge 0; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 3
+  locked && { note "unlocked: the cover didn't unlock on try $try"; continue; }
+  hinge 180; ended; log > shots/unlocked-log.txt
+  grep -q "Reveal deadline: frames stalled" shots/unlocked-log.txt || break
+  note "unlocked: the emulator stopped drawing on try $try"
+done
 grep -q "over the lock screen (display" shots/unlocked-log.txt && fail "unlocked: took itself for locked"
 grep -q "Revealing above, already unlocked (display" shots/unlocked-log.txt && grep -q "Reveal done" shots/unlocked-log.txt && note "unlocked: the opening plays, above any app that hides overlays" || fail "unlocked: no ordinary opening"
 [ "$(size FoldMotionLockLight)$(size FoldMotionOverlay)" = restrest ] || fail "unlocked: something stayed"

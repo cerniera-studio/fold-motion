@@ -58,7 +58,9 @@ traces() {  # build
   adb shell locksettings set-disabled true >/dev/null; access on
   adb shell settings put system fold_lock_behavior_setting stay_awake_on_fold_key
   for i in 1 2; do hinge 0; sleep 5; unlock; page; note "$1 open $i: $(trace $1-open$i hinge 180)"; done
-  note "$1 reopened during the cover's arrival: $(trace $1-reopen reopen)"
+  # If the emulator goes to the cover and back before drawing the cover once, there was no reopening to judge
+  for k in 1 2 3; do R=$(trace $1-reopen reopen); grep -q "ms cover" shots/trace-$1-reopen.txt && break; sleep 4; unlock; page; done
+  note "$1 reopened during the cover's arrival: $R"
   hinge 0; sleep 5; unlock; adb shell am start -W -a android.settings.SETTINGS >/dev/null; sleep 3
   note "$1 over Settings: $(trace $1-settings hinge 180)"
   access off; adb shell locksettings set-disabled false >/dev/null; adb shell settings delete system fold_lock_behavior_setting >/dev/null

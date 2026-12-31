@@ -460,9 +460,9 @@ class MainActivity : Activity(), SensorEventListener {
         lockValue.setTextColor(if (lockStopped || (lockOn && !lockAllowed)) Kit.CHAMPAGNE else Kit.MUTED)
         lockRow.setSub(if (lockStopped) "Switch Fold Motion off and on again in Accessibility" else "Accessibility access, used only to draw the light")
         lockSwitch.setSub(when {
-            !lockOn -> "Off: an opening onto the lock screen waits for you to unlock"
+            !lockOn -> "Off: over the lock screen an opening waits for you to unlock, and a close ends at the hinge"
             !lockAllowed -> "Waiting for access: see Draw over the lock screen, above"
-            else -> "The light opens onto your clock; the lock stays as it is"
+            else -> "The light opens onto your clock, and crosses it as you close; the lock stays as it is"
         })
 
         actionSlot.removeAllViews()
@@ -496,6 +496,7 @@ class MainActivity : Activity(), SensorEventListener {
             appendLine("Rim ${MotionConfig.RIM.label.lowercase()}, Concentrato ${if (MotionConfig.concentrato(this@MainActivity)) "on" else "off"}")
             appendLine("Lock screen: ${if (lockOn) "on" else "off"}, access ${if (lockStopped) "allowed but stopped" else if (lockAllowed) "allowed" else "not given"}")
             appendLine(Status.describeOpenings(this@MainActivity))
+            appendLine(Status.describeClosings(this@MainActivity))
             appendLine(Status.describeUnclean(this@MainActivity))
             appendLine(Ambient.describe(this@MainActivity))
             appendLine("Starts after a restart: " + if (AutoStart.isEnabled(this@MainActivity)) "on" else "off")
@@ -515,7 +516,7 @@ class MainActivity : Activity(), SensorEventListener {
         val DOCTRINE_NOTES = listOf(
             "Two vessels" to "Travaso is Italian for pouring from one vessel into another. The two screens are the vessels and the hinge is the neck between them: your screen is the liquid, poured out of the crease on opening, drained back into it on closing and poured onto the cover. Only Android lets an app draw across both screens and over everything on them, and the meniscus is a GPU shader running at the screen's full rate.",
             "Fold speed" to "Every style reads how fast you folded. Opening, from the hinge passing 90 degrees to One UI switching; closing, from how quickly you usually close. A fast fold keeps only the movement: no sparks, no glow, no bloom. A slow one keeps every detail. Switch it off and every fold gets everything.",
-            "The lock screen" to "Open the phone while it is locked and the same opening plays there: the glass parts onto your clock as it parts onto an app. The light lies above the lock and never takes a touch, so your PIN, face or fingerprint carries on beneath it. Android asks for Accessibility access to draw there; drawing is all it is used for.",
+            "The lock screen" to "Open the phone while it is locked and the same opening plays there: the glass parts onto your clock as it parts onto an app. The light lies above the lock and never takes a touch, so your PIN, face or fingerprint carries on beneath it. Close the phone and the light comes back out of the hinge across the cover, locked or not. Android asks for Accessibility access to draw there; drawing is all it is used for.",
             "What stays hidden" to "The preview's controls stay hidden in the stage until your finger lands on it. Travaso's light colour only appears when Travaso is chosen. The eyebrows and the lines under each title fall away while you fling the page, and the page itself stretches like one surface.",
             "The room's light" to "A real lamp looks different by day and by night, so these do too. In daylight you see the lamp: its housing, its dark lens, the unlit LEDs as dark beads, and crisp light with no bloom. At dusk a halo forms and the unlit beads hold embers. In the dark the housing disappears and only light is left, blooming onto your screen, a little dimmer so it is kind to your eyes. The light sensor is read while the screen is on, so it is ready the moment you fold.",
         )
