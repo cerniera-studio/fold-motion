@@ -60,6 +60,31 @@ object Status {
         return "Openings: $n, ${p.getInt("openings_locked", 0)} onto the lock screen, since ${describe(context, "openings_since")}"
     }
 
+    /** Ritorno: how the cover is found just after shutting. Counts only, kept on the phone. */
+    fun countClosing(context: Context, dark: Boolean, locked: Boolean) {
+        val p = prefs(context)
+        p.edit().apply {
+            if (!p.contains("closings_since")) putLong("closings_since", System.currentTimeMillis())
+            putInt("closings", p.getInt("closings", 0) + 1)
+            if (dark) putInt("closings_dark", p.getInt("closings_dark", 0) + 1)
+            else if (locked) putInt("closings_locked", p.getInt("closings_locked", 0) + 1)
+        }.apply()
+    }
+
+    /** Ritorno: a close's light crossed the lock screen. */
+    fun countReturn(context: Context) {
+        val p = prefs(context)
+        p.edit().putInt("returns", p.getInt("returns", 0) + 1).apply()
+    }
+
+    fun describeClosings(context: Context): String {
+        val p = prefs(context)
+        val n = p.getInt("closings", 0)
+        if (n == 0) return "Closings: none counted yet"
+        return "Closings: $n, ${p.getInt("closings_locked", 0)} onto a locked cover, ${p.getInt("closings_dark", 0)} onto a dark one, " +
+            "since ${describe(context, "closings_since")}. Light over the lock screen: ${p.getInt("returns", 0)}"
+    }
+
     /** An opening where the page could have been seen before its light, and why: for Diagnostics. */
     fun uncleanOpening(context: Context, why: String) {
         val p = prefs(context)

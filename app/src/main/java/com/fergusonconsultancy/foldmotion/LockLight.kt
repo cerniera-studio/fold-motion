@@ -25,14 +25,15 @@ class Glass(
 )
 
 /**
- * Chiavistello, the latch (26 Dec 2026): the opening on the lock screen.
+ * Chiavistello, the latch (26 Dec 2026): the opening on the lock screen; and Ritorno, the return
+ * (31 Dec 2026): a close's light finishing on a locked cover.
  *
  * Android draws the lock screen above every ordinary overlay, and hides it (clock, notifications and
  * all) while a "show when locked" screen is in front. The one window an app may lay over the lock
  * screen as it stands is an accessibility service's, so that is all this service is: a pane of glass,
- * one invisible pixel until an opening needs it. It asks for no events, cannot read the screen,
+ * one invisible pixel until a fold needs it. It asks for no events, cannot read the screen,
  * and never takes a touch, so a swipe, a PIN or a fingerprint carries on beneath the light.
- * [FoldMotionService] decides when it is used and plays the same opening on it as anywhere else.
+ * [FoldMotionService] decides when it is used and plays the same light on it as anywhere else.
  */
 class LockLight : AccessibilityService() {
 
@@ -67,7 +68,7 @@ class LockLight : AccessibilityService() {
             windows.addView(view, params)
             glass = Glass(view, windows, params, overLock = true)
             onChange?.invoke(null)
-            EventLog.add(this, "Lock screen access on: openings can play over the lock screen")
+            EventLog.add(this, "Lock screen access on: folds can play over the lock screen")
         }.onFailure { EventLog.add(this, "Lock screen window unavailable: ${it.javaClass.simpleName}") }
     }
 
