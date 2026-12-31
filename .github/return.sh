@@ -23,6 +23,8 @@ for run in "FANALE_REVERSE 0" "FANALE 0" "CIRCUITO 0" "TRAVASO 0" "FANALE_REVERS
   for try in 1 2 3; do
     warm $1 on; adb shell settings put system user_rotation $2; sleep 2; slow 20; rm -f shots/$n-*.png
     mark; hinge 0; until_event "arrival starts"
+    # The light has its length by now; the lock screen, back at life speed, brings its clock up beneath it
+    adb shell settings put global animator_duration_scale 1
     for i in $(seq 1 14); do shot $n-$i; [ "$(size FoldMotionLockLight)" = rest ] && break; done
     locked && lockedmid=yes || lockedmid=no
     arrived; since > shots/$n-log.txt; sleep 1; shot $n-after

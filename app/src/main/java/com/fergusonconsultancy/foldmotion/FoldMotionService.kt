@@ -453,7 +453,8 @@ class FoldMotionService : Service(), SensorEventListener {
                 return
             }
             // The curtain waits from the moment the cover shows, not once its light has finished
-            if (pourDue) { startCoverPour(); setCurtain(); return }
+            // and before it begins, so a quick reopening finds it there
+            if (pourDue) { setCurtain(); startCoverPour(); return }
             // Otherwise the arriving screen is always clean
             finish()
         }
