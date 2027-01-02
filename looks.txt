@@ -1,0 +1,24 @@
+FANALE_REVERSE-0 shots/FANALE_REVERSE-0-1.png lit 296 clock kept 1 %
+FANALE_REVERSE-0 shots/FANALE_REVERSE-0-2.png lit 8208 clock kept 93 %
+FANALE_REVERSE-0 shots/FANALE_REVERSE-0-3.png lit 434 clock kept 93 %
+BEST FANALE_REVERSE-0 8208 shots/FANALE_REVERSE-0-2.png 93
+FANALE-0 shots/FANALE-0-1.png lit 712 clock kept 77 %
+FANALE-0 shots/FANALE-0-2.png lit 5097 clock kept 78 %
+BEST FANALE-0 5097 shots/FANALE-0-2.png 78
+CIRCUITO-0 shots/CIRCUITO-0-1.png lit 195 clock kept 0 %
+CIRCUITO-0 shots/CIRCUITO-0-2.png lit 9026 clock kept 72 %
+BEST CIRCUITO-0 9026 shots/CIRCUITO-0-2.png 72
+TRAVASO-0 shots/TRAVASO-0-1.png lit 0 clock kept 87 %
+TRAVASO-0 shots/TRAVASO-0-2.png lit 0 clock kept 100 %
+BEST TRAVASO-0 0 shots/TRAVASO-0-2.png 0
+TRAVASO-0 shots/TRAVASO-0-1.png (2208, 1840) not the cover
+TRAVASO-0 shots/TRAVASO-0-2.png lit 0 clock kept 100 %
+BEST TRAVASO-0 0 shots/TRAVASO-0-2.png 0
+TRAVASO-0 shots/TRAVASO-0-1.png lit 1071 clock kept 79 %
+TRAVASO-0 shots/TRAVASO-0-2.png lit 1071 clock kept 82 %
+BEST TRAVASO-0 1071 shots/TRAVASO-0-2.png 82
+FANALE_REVERSE-1 shots/FANALE_REVERSE-1-1.png lit 25 clock kept 0 %
+FANALE_REVERSE-1 shots/FANALE_REVERSE-1-2.png lit 1415 clock kept 100 %
+BEST FANALE_REVERSE-1 1415 shots/FANALE_REVERSE-1-2.png 100
+TRAVASO-1 shots/TRAVASO-1-1.png lit 5375 clock kept 12 %
+BEST TRAVASO-1 5375 shots/TRAVASO-1-1.png 12

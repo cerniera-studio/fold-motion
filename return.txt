@@ -1,0 +1,27 @@
+::notice::return FANALE_REVERSE-0: the close finishes over the lock screen (from the left edge, 1080x2092)
+::notice::return FANALE_REVERSE-0: the light is seen on the cover (8208 points)
+::notice::return FANALE_REVERSE-0: the clock reads through it (93%)
+::notice::return FANALE_REVERSE-0: nothing left behind
+::notice::return FANALE-0: the close finishes over the lock screen (from the left edge, 1080x2092)
+::notice::return FANALE-0: the light is seen on the cover (5097 points)
+::notice::return FANALE-0: no picture with both the clock and the light
+::notice::return FANALE-0: nothing left behind
+::notice::return CIRCUITO-0: the close finishes over the lock screen (from the left edge, 1080x2092)
+::notice::return CIRCUITO-0: the light is seen on the cover (9026 points)
+::notice::return CIRCUITO-0: no picture with both the clock and the light
+::notice::return CIRCUITO-0: nothing left behind
+::notice::return TRAVASO-0: try 1, no picture of the light (the emulator draws once a second or less)
+::notice::return TRAVASO-0: try 2, no picture of the light (the emulator draws once a second or less)
+::notice::return TRAVASO-0: the close finishes over the lock screen (from the left edge, 1080x2092)
+::notice::return TRAVASO-0: the light is seen on the cover (1071 points)
+::notice::return TRAVASO-0: no picture with both the clock and the light
+::notice::return TRAVASO-0: nothing left behind
+::notice::return FANALE_REVERSE-1: the close finishes over the lock screen (from the bottom edge, 2092x1080)
+::notice::return FANALE_REVERSE-1: the light is seen on the cover (1415 points)
+::notice::return FANALE_REVERSE-1: the clock reads through it (100%)
+::notice::return FANALE_REVERSE-1: nothing left behind
+::notice::return TRAVASO-1: the close finishes over the lock screen (from the bottom edge, 2092x1080)
+::notice::return TRAVASO-1: the light is seen on the cover (5375 points)
+::notice::return TRAVASO-1: no picture with both the clock and the light
+::notice::return TRAVASO-1: nothing left behind
+::notice::return counted:  <long name="closings_since" value="1798862276548" /> <int name="closings_locked" value="2" /> <int name="returns" value="2" /> <int name="closings" value="2" /> 

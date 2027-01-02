@@ -1,0 +1,11 @@
+03:56:32  Hinge 180° to 0°, closing on the inner screen: PLAYED
+03:56:32  Closing planned: build-up 12000ms, finale 2600ms, still learning your switch timing
+03:56:33  WARNING: Android delivered no animation frames in 250ms
+03:56:33  Scatto: close felt at the switch
+03:56:33  Overlay check: attached yes, window visible, size 1840x2124, drew 3 of 3 frames
+03:56:33  One UI switched to the cover
+03:56:34  Cover arrival (fanale_reverse) from the bottom edge, 2092x1080, over the lock screen
+03:56:34  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2
+03:56:37  Cover held 2932ms to light, arrival starts at the bottom edge, 2092x1080
+03:56:37  Window during the hold: alpha 1.00 touch-through, above the lock, view 2092x1080 at 0,0, shown true, attached true, display 0 state 2
+03:56:51  Cover arrival done, 1fps, 51 dropped</string>
