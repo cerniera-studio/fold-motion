@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">555,1484</string>
+    <int name="main_long" value="2504" />
+    <float name="switch_opening_deg" value="180.0" />
+    <int name="openings" value="2" />
+    <boolean name="auto_start" value="true" />
+    <long name="openings_since" value="1798861531285" />
+    <long name="switch_closing_ms" value="1485" />
+    <string name="opening_effect">FANALE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE</string>
+    <string name="event_log">03:45:32  Main screen lit after 725ms: reveal starts&#10;03:45:34  Reveal deadline: frames stalled after 5 drawn, screen cleared&#10;03:45:50  Hinge 180° to 0°, closing on the inner screen: PLAYED&#10;03:45:50  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;03:45:51  Overlay check: attached yes, window visible, size 2504x2172, drew 1 of 0 frames&#10;03:45:52  One UI switched to the cover&#10;03:45:52  Cover locked: no arrival onto it&#10;03:46:07  Hinge 0° to 180°, opening on the cover: ARMED, reveal to follow&#10;03:46:09  No switch to the main screen within 1500ms: cover cleared&#10;03:46:09  One UI switched to the inner screen, already covered&#10;03:46:09  Switch came before the hinge reported opening: catch-up reveal&#10;03:46:09  Concentrato: opened in -199ms, detail 74%&#10;03:46:09  Revealing (display state 2)&#10;03:46:09  First reveal frame 548ms after the switch&#10;03:46:16  Main screen lit after 4222ms: reveal starts&#10;03:46:18  Reveal done: drew 2 of 0 frames</string>
+    <long name="last_played_at" value="1798861569776" />
+    <string name="closing_effect">FANALE</string>
+    <long name="service_started_at" value="1798861488314" />
+    <long name="switch_opening_ms" value="2072" />
+</map>

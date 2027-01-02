@@ -1,0 +1,7 @@
+      0ms cover covered None% ours [('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (-1424, 1080, 0, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (-1424, -248, 0, 1176), 1.0)] pages [('com.android.settings.homepage.SettingsHomepageActivity', 1.0)]
+   2938ms none  covered None% ours [('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (-1424, 1080, 0, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (-1424, -248, 0, 1176), 1.0)] pages []
+   4864ms main  covered 100% ours [('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (0, 1080, 1424, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (0, -248, 1424, 1176), 1.0)] pages [('com.android.settings.homepage.SettingsHomepageActivity', 1.0)]
+   6481ms main  covered 79% ours [('Curtain', (0, 1080, 1424, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (0, -248, 1424, 1176), 1.0)] pages [('com.android.settings.homepage.SettingsHomepageActivity', 1.0)]
+   6555ms main  covered 30% ours [('Curtain', (0, -248, 1424, 1176), 1.0)] pages [('com.android.settings.homepage.SettingsHomepageActivity', 1.0)]
+   6808ms main  covered 0% ours [] pages [('com.android.settings.homepage.SettingsHomepageActivity', 1.0)]
+covered from the first frame, for 350ms

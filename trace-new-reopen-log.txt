@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="main_long" value="2504" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="2" />
+    <long name="openings_since" value="1798861708234" />
+    <long name="switch_closing_ms" value="1218" />
+    <string name="opening_effect">FANALE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <int name="run_fps" value="4" />
+    <string name="closing_effect">FANALE</string>
+    <long name="switch_opening_ms" value="2459" />
+    <string name="close_switch_ms_v2">1294,1194</string>
+    <int name="run_dropped" value="20" />
+    <long name="closings_since" value="1798861692657" />
+    <int name="run_effect_ms" value="730" />
+    <float name="switch_opening_deg" value="180.0" />
+    <int name="run_completed" value="100" />
+    <int name="openings_locked" value="1" />
+    <int name="openings" value="3" />
+    <int name="run_frames" value="4" />
+    <string name="style">FANALE</string>
+    <int name="returns" value="2" />
+    <string name="event_log">03:49:25  Hinge 180° to 0°, closing on the inner screen: PLAYED&#10;03:49:25  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;03:49:26  Overlay check: attached yes, window visible, size 2504x2172, drew 3 of 4 frames&#10;03:49:26  One UI switched to the cover&#10;03:49:27  Cover arrival (fanale) from the left edge, 1080x2256, over the lock screen&#10;03:49:27  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2&#10;03:49:27  Hinge 0° to 180°, opening, another effect is running&#10;03:49:27  Cover held 571ms to light, arrival starts at the left edge, 1080x2256&#10;03:49:27  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2256 at 0,0, shown true, attached true, display 0 state 2&#10;03:49:28  Cover arrival done, 4fps, 34 dropped&#10;03:49:29  One UI switched to the inner screen, already covered&#10;03:49:29  Switch came before the hinge reported opening: catch-up reveal&#10;03:49:29  Concentrato: opened in -11ms, detail 74%&#10;03:49:29  Revealing over the lock screen (display state 2)&#10;03:49:35  Main screen lit after 0ms, reveal starts at 5629ms&#10;03:49:36  Reveal done: drew 7 of 3 frames, 2fps, 33 dropped</string>
+    <int name="closings" value="3" />
+    <long name="last_played_at" value="1798861769516" />
+    <long name="service_started_at" value="1798861675421" />
+</map>

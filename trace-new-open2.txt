@@ -1,0 +1,8 @@
+      0ms cover covered None% ours [('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (-1424, 1080, 0, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (-1424, -248, 0, 1176), 1.0)] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+   3165ms none  covered None% ours [('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (-1424, 1080, 0, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (-1424, -248, 0, 1176), 1.0)] pages []
+   3332ms none  covered None% ours [('LockLight', (0, 0, 2800, 2800), 1.0), ('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (-1424, 1080, 0, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (-1424, -248, 0, 1176), 1.0)] pages []
+   5298ms main  covered 100% ours [('LockLight', (0, 0, 2800, 2800), 1.0), ('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (0, 1080, 1424, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (0, -248, 1424, 1176), 1.0)] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+   9692ms main  covered 100% ours [('LockLight', (0, 0, 2800, 2800), 1.0), ('Curtain', (0, -248, 1424, 1176), 1.0)] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+   9839ms main  covered 100% ours [('LockLight', (0, 0, 2800, 2800), 1.0)] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+  12165ms main  covered 0% ours [] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+covered from the first frame, for 4891ms

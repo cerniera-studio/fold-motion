@@ -1,0 +1,11 @@
+#=#=#                                                                                                                                                     0.2%###                                                                        5.0%############################################                              61.9%######################################################################## 100.0%
+Downloading https://commondatastorage.googleapis.com/perfetto-luci-artifacts/v60.0/linux-amd64/trace_processor_shell
+      0ms cover covered None% ours [('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (-1424, 1080, 0, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (-1424, -248, 0, 1176), 1.0)] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+   3062ms none  covered None% ours [('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (-1424, 1080, 0, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (-1424, -248, 0, 1176), 1.0)] pages []
+   3926ms none  covered None% ours [('Overlay', (0, 0, 2800, 2800), 1.0), ('Curtain', (1080, 1080, 2504, 2504), 1.0), ('Curtain', (-1424, 1080, 0, 2504), 1.0), ('Curtain', (1080, -248, 2504, 1176), 1.0), ('Curtain', (-1424, -248, 0, 1176), 1.0)] pages []
+   5093ms main  covered 100% ours [('Overlay', (0, 0, 2800, 2800), 1.0)] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+   6089ms main  covered 0% ours [('Overlay', (0, 0, 2800, 2800), 0.8)] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+   7193ms main  covered 0% ours [] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+   7343ms main  covered 0% ours [] pages []
+   7799ms main  covered 0% ours [] pages [('com.android.contacts.activities.PeopleActivity', 1.0)]
+covered from the first frame, for 404ms

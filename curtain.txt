@@ -1,0 +1,30 @@
+::notice::curtain build181 open 1: covered from the first frame, for 404ms
+::notice::curtain build181 open 2: covered from the first frame, for 5426ms
+::notice::curtain build181 reopened during the cover's arrival: covered from the first frame, for 2246ms
+::notice::curtain build181 over Settings: covered from the first frame, for 350ms
+::notice::curtain new open 1: covered from the first frame, for 2379ms
+::notice::curtain new open 2: covered from the first frame, for 4891ms
+::notice::curtain new reopened during the cover's arrival: covered from the first frame, for 5374ms
+::notice::curtain new over Settings: covered from the first frame, for 2984ms
+::notice::curtain build 177: the page shows before the opening (0% black)
+::notice::curtain main screen at rest: no curtain
+::notice::curtain cover: four leaves waiting
+::notice::curtain cover: clear in all four turns
+::notice::curtain cover: touch goes through
+::notice::curtain turn 0-access-off: black from the first picture of the main screen (100%)
+::notice::curtain turn 0-access-off: the opening plays
+::notice::curtain turn 0-access-off: nothing left behind
+::notice::curtain turn 1-access-off: black from the first picture of the main screen (100%)
+::notice::curtain turn 1-access-off: the opening plays
+::notice::curtain turn 1-access-off: nothing left behind
+::notice::curtain turn 0-access-on: black from the first picture of the main screen (100%)
+::notice::curtain turn 0-access-on: the opening plays
+::notice::curtain turn 0-access-on: nothing left behind
+::notice::curtain turn 1-access-on: black from the first picture of the main screen (100%)
+::notice::curtain turn 1-access-on: the opening plays
+::notice::curtain turn 1-access-on: nothing left behind
+::notice::curtain reopened during the cover's light: the opening plays
+::error::curtain reopened: something stayed (0 leaves, 100% black)
+::notice::curtain opened and shut four times: nothing left
+::notice::curtain lock screen: black before the opening
+::notice::curtain app stopped: the curtain goes with it

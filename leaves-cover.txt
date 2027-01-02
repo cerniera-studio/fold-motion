@@ -1,0 +1,11 @@
+  Window #6 Window{36a5c19 u0 FoldMotionCurtain}:
+    Frames: parent=[0,0][1080,2256] display=[-100000,-100000][100000,100000] frame=[-1424,-248][0,1176] last=[-1424,-248][0,1176] insetsChanged=false
+  Window #7 Window{1e12b1d u0 FoldMotionCurtain}:
+    Frames: parent=[0,0][1080,2256] display=[-100000,-100000][100000,100000] frame=[1080,-248][2504,1176] last=[1080,-248][2504,1176] insetsChanged=false
+  Window #8 Window{47251e1 u0 FoldMotionCurtain}:
+    Frames: parent=[0,0][1080,2256] display=[-100000,-100000][100000,100000] frame=[-1424,1080][0,2504] last=[-1424,1080][0,2504] insetsChanged=false
+  Window #9 Window{613d465 u0 FoldMotionCurtain}:
+    Frames: parent=[0,0][1080,2256] display=[-100000,-100000][100000,100000] frame=[1080,1080][2504,2504] last=[1080,1080][2504,2504] insetsChanged=false
+  Window #10 Window{83ad36f u0 FoldMotionOverlay}:
+    Frames: parent=[0,0][1080,2193] display=[-100000,-100000][100000,100000] frame=[0,0][1,1] last=[0,0][1,1] insetsChanged=false
+  Window #11 Window{e711ef6 u0 ShellDropTarget}:

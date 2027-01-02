@@ -1,0 +1,150 @@
+  Layer [706] FoldMotionCurtain#706
+    visible reason= buffer=31868657336388 frame=7 color{< 0, 0, 0, 1 >}
+    bounds={1080,1080,2504,2504} toDisplayTransform={ tx=1080.0000 ty=1080.0000 }
+    input{(NOT_FOCUSABLE) canOccludePresentation touchableRegion={1080,1080,2504,2504}}
+  Layer [707] FoldMotionCurtain#707
+    visible reason= buffer=31868657336390 frame=7 color{< 0, 0, 0, 1 >}
+    bounds={0,1080,2504,1424} toDisplayTransform={ tx=0.0000 ty=1080.0000 }
+    input{(NOT_FOCUSABLE) canOccludePresentation touchableRegion={0,1080,2504,1424}}
+  Layer [708] FoldMotionCurtain#708
+    visible reason= buffer=31868657336392 frame=7 color{< 0, 0, 0, 1 >}
+    bounds={1080,-248,1176,2504} toDisplayTransform={ tx=1080.0000 ty=-248.0000 }
+    input{(NOT_FOCUSABLE) canOccludePresentation touchableRegion={1080,-247,1177,2504}}
+  Layer [709] FoldMotionCurtain#709
+    visible reason= buffer=31868657336394 frame=7 color{< 0, 0, 0, 1 >}
+    bounds={0,-248,1176,1424} toDisplayTransform={ tx=0.0000 ty=-248.0000 }
+    input{(NOT_FOCUSABLE) canOccludePresentation touchableRegion={0,-247,1177,1424}}
+  Layer [106] StatusBar#106
+    visible reason= buffer=4428111282626 frame=258 color{< 0, 0, 0, 1 >}
+    bounds={0,0,74,2504}
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY) touchableRegion={0,0,74,2504}}
+  Layer [174] Taskbar#174
+    visible reason= buffer=15152644620686 frame=204 color{< 0, 0, 0, 1 >}
+    bounds={0,1820,2256,2504} toDisplayTransform={ tx=0.0000 ty=1820.0000 }
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY | SLIPPERY) touchableRegion={0,1820,1820,0}}
+
+Input list
+LayerStack=0
+  Layer [96] IME Handwriting Surface#96
+    invisible reason=nothing to draw
+    bounds={0,0,2256,2504}
+    input{(NOT_FOCUSABLE | NOT_TOUCHABLE | TRUSTED_OVERLAY | SPY | INTERCEPTS_STYLUS) touchCropId=96 touchableRegion={0,0,2256,2504}}
+  Layer [176] [Gesture Monitor] swipe-up#176
+    invisible reason=nothing to draw
+    bounds={-25040,-22560,22560,25040}
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY | SPY) replaceTouchableRegionWithCrop touchableRegion={-25040,-22560,22560,25040}}
+  Layer [77] [Gesture Monitor] edge-swipe#77
+    invisible reason=nothing to draw
+    bounds={-25040,-22560,22560,25040}
+--
+  Layer [709] FoldMotionCurtain#709
+    visible reason= buffer=31868657336394 frame=7 color{< 0, 0, 0, 1 >}
+    bounds={0,-248,1176,1424} toDisplayTransform={ tx=0.0000 ty=-248.0000 }
+    input{(NOT_FOCUSABLE) canOccludePresentation touchableRegion={0,-247,1177,1424}}
+  Layer [708] FoldMotionCurtain#708
+    visible reason= buffer=31868657336392 frame=7 color{< 0, 0, 0, 1 >}
+    bounds={1080,-248,1176,2504} toDisplayTransform={ tx=1080.0000 ty=-248.0000 }
+    input{(NOT_FOCUSABLE) canOccludePresentation touchableRegion={1080,-247,1177,2504}}
+  Layer [707] FoldMotionCurtain#707
+    visible reason= buffer=31868657336390 frame=7 color{< 0, 0, 0, 1 >}
+    bounds={0,1080,2504,1424} toDisplayTransform={ tx=0.0000 ty=1080.0000 }
+    input{(NOT_FOCUSABLE) canOccludePresentation touchableRegion={0,1080,2504,1424}}
+  Layer [706] FoldMotionCurtain#706
+    visible reason= buffer=31868657336388 frame=7 color{< 0, 0, 0, 1 >}
+    bounds={1080,1080,2504,2504} toDisplayTransform={ tx=1080.0000 ty=1080.0000 }
+    input{(NOT_FOCUSABLE) canOccludePresentation touchableRegion={1080,1080,2504,2504}}
+  Layer [676] FoldMotionOverlay#676
+    visible reason= buffer=31868657336386 frame=9 color{< 0, 0, 0, 0.799805 >}
+    bounds={0,0,1,1}
+    input{(NOT_FOCUSABLE | NOT_TOUCHABLE) canOccludePresentation touchableRegion={0,0,1,1}}
+  Layer [849] com.google.android.contacts/com.android.contacts.activities.PeopleActivity#849
+    visible reason= buffer=17029545328718 frame=40 color{< 0, 0, 0, 1 >}
+    bounds={0,0,2256,2504}
+    input{(0x0) canOccludePresentation touchCropId=195 touchableRegion={0,0,2256,2504}}
+  Layer [228] d6d0950 ActivityRecordInputSink com.google.android.contacts/com.google.android.apps.contacts.activities.PeopleActivity#228
+    invisible reason=nothing to draw
+    bounds={-25040,-22560,22560,25040}
+    input{(NO_INPUT_CHANNEL | NOT_FOCUSABLE) replaceTouchableRegionWithCrop touchableRegion={-25040,-22560,22560,25040}}
+  Layer [667] f8e15b9 ActivityRecordInputSink com.fergusonconsultancy.foldmotion/.MainActivity#667
+    invisible reason=hidden by parent or layer flag
+    bounds={-25040,-22560,22560,25040} toDisplayTransform={ tx=-1130.4867 ty=0.0000 }
+    input{(NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE | NOT_TOUCHABLE) replaceTouchableRegionWithCrop touchableRegion={-25040,-22560,22560,25040}}
+  Layer [345] 61cf5c6 ActivityRecordInputSink com.android.settings/.homepage.SettingsHomepageActivity#345
+    invisible reason=hidden by parent or layer flag
+    bounds={-25040,-22560,22560,25040} toDisplayTransform={ tx=-2629.1694 ty=0.0000 }
+    input{(NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE) replaceTouchableRegionWithCrop touchableRegion={-25040,-22560,22560,25040}}
+  Layer [57] Dim layer#57
+    invisible reason=hidden by parent or layer flag
+--
+ │  │  │        │  │  └─ 613d465 FoldMotionCurtain#697 pid=619 uid=1000
+ │  │  │        │  │     └─ FoldMotionCurtain#706 requestedFrameRate: {0.00 Hz FrameRateCompatibility::Default FrameRateCategory::NoPreference} pid=7420 uid=10219
+ │  │  │        │  ├─ WindowToken{e6305c7 type=2038 android.os.BinderProxy@c731c02}#698 pid=619 uid=1000
+ │  │  │        │  │  └─ 47251e1 FoldMotionCurtain#699 pid=619 uid=1000
+ │  │  │        │  │     └─ FoldMotionCurtain#707 requestedFrameRate: {0.00 Hz FrameRateCompatibility::Default FrameRateCategory::NoPreference} pid=7420 uid=10219
+ │  │  │        │  ├─ WindowToken{f803763 type=2038 android.os.BinderProxy@c731c02}#700 pid=619 uid=1000
+ │  │  │        │  │  └─ 1e12b1d FoldMotionCurtain#701 pid=619 uid=1000
+ │  │  │        │  │     └─ FoldMotionCurtain#708 requestedFrameRate: {0.00 Hz FrameRateCompatibility::Default FrameRateCategory::NoPreference} pid=7420 uid=10219
+ │  │  │        │  └─ WindowToken{fb4e6bf type=2038 android.os.BinderProxy@c731c02}#702 pid=619 uid=1000
+ │  │  │        │     └─ 36a5c19 FoldMotionCurtain#703 pid=619 uid=1000
+ │  │  │        │        └─ FoldMotionCurtain#709 requestedFrameRate: {0.00 Hz FrameRateCompatibility::Default FrameRateCategory::NoPreference} pid=7420 uid=10219
+ │  │  │        └─ ImePlaceholder:13:14#10 pid=619 uid=1000
+ │  │  ├─ OneHanded:15:15#12 pid=619 uid=1000
+ │  │  │  └─ Leaf:15:15#13 pid=619 uid=1000
+ │  │  │     └─ WindowToken{98a8919 type=2000 android.os.BinderProxy@6f75c63}#89 pid=619 uid=1000
+ │  │  │        └─ Surface(name=8182dde StatusBar)/@0x3[...]mation-leash of insets_animation#848 pid=619 uid=1000
+ │  │  │           └─ 8182dde StatusBar#90 pid=619 uid=1000
+ │  │  │              └─ StatusBar#106 requestedFrameRate: {0.00 Hz FrameRateCompatibility::Default FrameRateCategory::NoPreference} pid=1031 uid=10185
+ │  │  ├─ HideDisplayCutout:16:16#14 pid=619 uid=1000
+ │  │  │  └─ OneHanded:16:16#15 pid=619 uid=1000
+ │  │  │     └─ AppZoomOut:16:16#16 pid=619 uid=1000
+ │  │  │        └─ Leaf:16:16#17 pid=619 uid=1000
+ │  │  ├─ OneHanded:17:17#18 pid=619 uid=1000
+ │  │  │  └─ Leaf:17:17#19 pid=619 uid=1000
+ │  │  │     └─ WindowToken{f9cf8f4 type=2040 android.os.BinderProxy@c16a406}#87 pid=619 uid=1000
+ │  │  │        └─ a68881d NotificationShade#88 pid=619 uid=1000
+ │  │  ├─ HideDisplayCutout:18:23#20 pid=619 uid=1000
+ │  │  │  └─ OneHanded:18:23#21 pid=619 uid=1000
+ │  │  │     ├─ AppZoomOut:18:18#22 pid=619 uid=1000
+ │  │  │     │  └─ Leaf:18:18#23 pid=619 uid=1000
+ │  │  │     ├─ Leaf:19:19#24 pid=619 uid=1000
+ │  │  │     ├─ AppZoomOut:20:21#25 pid=619 uid=1000
+ │  │  │     │  └─ Leaf:20:21#26 pid=619 uid=1000
+ │  │  │     ├─ Leaf:22:22#27 pid=619 uid=1000
+ │  │  │     └─ AppZoomOut:23:23#28 pid=619 uid=1000
+ │  │  │        └─ Leaf:23:23#29 pid=619 uid=1000
+--
+ FoldMotionCurtain#706
+          11 |         2038 |     DEVICE |          0 | 1080 1080 2504 2256 |    0.0    0.0 1424.0 1176.0 |        Cat::NoPreference           Default    [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ FoldMotionCurtain#707
+          12 |         2038 |     DEVICE |          0 |    0 1080 1424 2256 |    0.0    0.0 1424.0 1176.0 |        Cat::NoPreference           Default    [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ FoldMotionCurtain#708
+          13 |         2038 |     DEVICE |          0 | 1080    0 2504 1176 |    0.0  248.0 1424.0 1424.0 |        Cat::NoPreference           Default    [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ FoldMotionCurtain#709
+          14 |         2038 |     DEVICE |          0 |    0    0 1424 1176 |    0.0  248.0 1424.0 1424.0 |        Cat::NoPreference           Default    [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ StatusBar#106
+          15 |         2000 |     DEVICE |          0 |    0    0 2504   74 |    0.0    0.0 2504.0   74.0 |        Cat::NoPreference           Default    [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Taskbar#174
+          16 |         2019 |     DEVICE |          0 |    0 1820 2504 2256 |    0.0    0.0 2504.0  436.0 |        Cat::NoPreference           Default    [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Display 4619827551948147201 (inactive) HWC layers:
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Layer name
+           Z |  Window Type |  Comp Type |  Transform |   Disp Frame (LTRB) |          Source Crop (LTRB) |     Frame Rate (Explicit) (Seamlessness) [Focused]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Window Infos:
+  max send vsync id: -1
+  max send delay (ns): 0 ns
+  unsent messages: 0
+
+Displays (2 entries)
+Display 4619827259835644672
+    port=0
+    connectionType=Internal
+    colorModes=

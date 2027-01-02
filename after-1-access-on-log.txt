@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">1000,755,213</string>
+    <int name="main_long" value="2504" />
+    <long name="closings_since" value="1798861930124" />
+    <int name="run_dropped" value="23" />
+    <int name="run_effect_ms" value="730" />
+    <float name="switch_opening_deg" value="180.0" />
+    <int name="run_completed" value="100" />
+    <int name="openings" value="4" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="4" />
+    <long name="openings_since" value="1798862018203" />
+    <long name="switch_closing_ms" value="540" />
+    <int name="run_frames" value="4" />
+    <string name="opening_effect">FANALE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE</string>
+    <int name="returns" value="2" />
+    <string name="event_log">03:54:58  Hinge 180° to 0°, closing on the inner screen: PLAYED&#10;03:54:58  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;03:54:58  Scatto: close felt at the switch&#10;03:54:58  Overlay check: attached yes, window visible, size 2504x2172, drew 1 of 0 frames&#10;03:54:58  One UI switched to the cover&#10;03:54:58  Cover arrival (fanale) from the left edge, 1080x2256, over the lock screen&#10;03:54:58  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2&#10;03:54:59  Cover held 897ms to light, arrival starts at the left edge, 1080x2256&#10;03:54:59  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2256 at 0,0, shown true, attached true, display 0 state 2&#10;03:55:01  Cover arrival done, 1fps, 5 dropped&#10;03:55:22  Hinge 0° to 180°, opening on the cover: ARMED, reveal to follow&#10;03:55:22  One UI switched to the inner screen, already covered&#10;03:55:22  Concentrato: opened in 2ms, detail 74%&#10;03:55:22  Revealing above, already unlocked (display state 2)&#10;03:55:26  Main screen lit after 0ms, reveal starts at 3578ms&#10;03:55:27  Reveal done: drew 8 of 3 frames, 2fps, 64 dropped</string>
+    <int name="closings" value="4" />
+    <long name="last_played_at" value="1798862122792" />
+    <int name="run_fps" value="2" />
+    <string name="closing_effect">FANALE</string>
+    <long name="service_started_at" value="1798861913461" />
+    <long name="switch_opening_ms" value="6" />
+</map>

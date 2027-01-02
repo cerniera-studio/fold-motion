@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="unclean" value="2" />
+    <int name="main_long" value="2504" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="9" />
+    <long name="openings_since" value="1798862018203" />
+    <long name="unclean_at" value="1798862157688" />
+    <long name="switch_closing_ms" value="861" />
+    <string name="opening_effect">FANALE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <int name="run_fps" value="5" />
+    <string name="closing_effect">FANALE</string>
+    <long name="switch_opening_ms" value="6" />
+    <string name="close_switch_ms_v2">1000,755,213,1486,855,843</string>
+    <long name="closings_since" value="1798861930124" />
+    <int name="run_dropped" value="0" />
+    <int name="run_effect_ms" value="730" />
+    <float name="switch_opening_deg" value="180.0" />
+    <int name="run_completed" value="99" />
+    <int name="openings_locked" value="1" />
+    <int name="openings" value="11" />
+    <int name="run_frames" value="3" />
+    <string name="unclean_why">the main screen was still dark after 2061ms</string>
+    <string name="style">FANALE</string>
+    <int name="returns" value="5" />
+    <string name="event_log">03:57:13  Scatto: close felt at the switch&#10;03:57:13  Overlay check: attached yes, window visible, size 2504x2172, drew 2 of 0 frames&#10;03:57:13  One UI switched to the cover&#10;03:57:13  Cover arrival (fanale) from the left edge, 1080x2256, over the lock screen&#10;03:57:13  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2&#10;03:57:14  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2256 at 0,0, shown true, attached true, display 0 state 2&#10;03:57:14  Cover held 1346ms to light, arrival starts at the left edge, 1080x2256&#10;03:57:16  Cover arrival done, 2fps, 229 dropped&#10;03:57:20  Screen off (still listening for the hinge)&#10;03:57:23  Screen on&#10;03:57:30  Hinge 0° to 180°, opening on the cover: ARMED, reveal to follow&#10;03:57:30  One UI switched to the inner screen, already covered&#10;03:57:30  Concentrato: opened in 2ms, detail 74%&#10;03:57:30  Revealing over the lock screen (display state 2)&#10;03:57:33  Main screen lit after 0ms, reveal starts at 2734ms&#10;03:57:34  Reveal done: drew 7 of 3 frames, 1fps, 1 dropped</string>
+    <int name="closings" value="11" />
+    <long name="last_played_at" value="1798862250389" />
+    <long name="service_started_at" value="1798861913461" />
+</map>
