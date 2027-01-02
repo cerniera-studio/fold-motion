@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">979</string>
+    <int name="main_long" value="2208" />
+    <int name="run_dropped" value="0" />
+    <long name="closings_since" value="1798862127781" />
+    <int name="run_effect_ms" value="730" />
+    <int name="run_completed" value="99" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="1" />
+    <int name="run_frames" value="3" />
+    <long name="switch_closing_ms" value="1044" />
+    <string name="opening_effect">FANALE_REVERSE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE_REVERSE</string>
+    <string name="event_log">03:55:09  Service started (hinge sensors: wake-up yes, plain no)
+03:55:23  Hinge 180° to 0°, closing on the inner screen: PLAYED
+03:55:23  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing
+03:55:24  Overlay check: attached yes, window visible, size 2208x1756, drew 3 of 3 frames
+03:55:24  One UI switched to the cover
+03:55:24  Cover locked, and drawing over it isn't allowed: no arrival</string>
+    <int name="closings" value="1" />
+    <long name="last_played_at" value="1798862123377" />
+    <int name="run_fps" value="4" />
+    <string name="closing_effect">FANALE_REVERSE</string>
+    <long name="service_started_at" value="1798862109296" />
+</map>

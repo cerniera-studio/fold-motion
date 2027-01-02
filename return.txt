@@ -1,0 +1,6 @@
+::notice::return touch: a swipe during the light reaches the lock screen beneath it
+::notice::return reopened during the light: the opening plays, nothing left
+::notice::return woken long after: no light
+::notice::return dark, then lit straight away: the light arrives as it wakes
+::notice::return no access: no light on a locked cover, as before
+::notice::return unlocked: the arrival plays as ever

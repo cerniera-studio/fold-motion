@@ -1,0 +1,16 @@
+03:49:44  WARNING: Android delivered no animation frames in 250ms
+03:49:46  Scatto: close felt at the switch
+03:49:46  Overlay check: attached yes, window visible, size 2208x1756, drew 6 of 6 frames
+03:49:46  One UI switched to the cover
+03:49:46  Cover arrival (fanale) from the left edge, 1080x2092, over the lock screen
+03:49:46  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2
+03:49:52  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2092 at 0,0, shown true, attached true, display 0 state 2
+03:49:52  Cover held 6097ms to light, arrival starts at the left edge, 1080x2092
+03:49:54  Hinge 0° to 180°, opening, another effect is running
+03:49:54  One UI switched to the inner screen, already covered
+03:49:54  Opened again during the cover's arrival
+03:49:54  Switch came before the hinge reported opening: catch-up reveal
+03:49:54  Concentrato: opened in -51ms, detail 74%
+03:49:54  Revealing over the lock screen (display state 2)
+03:49:56  Main screen lit after 0ms, reveal starts at 1989ms
+03:49:58  Reveal done: drew 6 of 3 frames, 1fps, 32 dropped</string>

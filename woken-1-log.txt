@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">256</string>
+    <int name="main_long" value="2208" />
+    <long name="closings_since" value="1798861917829" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="1" />
+    <long name="switch_closing_ms" value="262" />
+    <string name="opening_effect">FANALE_REVERSE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE_REVERSE</string>
+    <string name="event_log">03:51:37  Service started (hinge sensors: wake-up yes, plain no)
+03:51:46  Lock screen access on: folds can play over the lock screen
+03:51:52  Hinge 180° to 0°, closing on the inner screen: PLAYED
+03:51:52  Closing planned: build-up 7200ms, finale 1560ms, still learning your switch timing
+03:51:53  Overlay check: attached yes, window visible, size 2208x1756, drew 1 of 0 frames
+03:51:53  One UI switched to the cover
+03:51:53  Cover arrival (fanale_reverse) from the left edge, 1080x2092, over the lock screen
+03:51:53  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2
+03:51:53  Screen off (still listening for the hinge)
+03:51:53  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2092 at 0,0, shown true, attached true, display 0 state 2
+03:51:54  Cover held 844ms to light, arrival starts at the left edge, 1080x2092
+03:51:57  Screen on</string>
+    <int name="closings" value="1" />
+    <long name="last_played_at" value="1798861912800" />
+    <string name="closing_effect">FANALE_REVERSE</string>
+    <long name="service_started_at" value="1798861897165" />
+</map>

@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="main_long" value="2208" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="2" />
+    <long name="openings_since" value="1798861637198" />
+    <long name="switch_closing_ms" value="1233" />
+    <string name="opening_effect">FANALE_REVERSE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <int name="run_fps" value="3" />
+    <string name="closing_effect">FANALE_REVERSE</string>
+    <long name="switch_opening_ms" value="700" />
+    <string name="close_switch_ms_v2">1358,1142</string>
+    <int name="run_dropped" value="2" />
+    <long name="closings_since" value="1798861634072" />
+    <int name="run_effect_ms" value="730" />
+    <float name="switch_opening_deg" value="180.0" />
+    <int name="run_completed" value="100" />
+    <int name="openings_locked" value="1" />
+    <int name="openings" value="1" />
+    <int name="run_frames" value="3" />
+    <string name="style">FANALE_REVERSE</string>
+    <int name="returns" value="1" />
+    <string name="event_log">03:47:17  One UI switched to the inner screen, already covered
+03:47:17  Concentrato: opened in 593ms, detail 100%
+03:47:17  Revealing over the lock screen (display state 2)
+03:47:17  First reveal frame 261ms after the switch
+03:47:20  Main screen lit after 0ms, reveal starts at 3268ms
+03:47:21  Reveal done: drew 6 of 3 frames, 2fps, 22 dropped
+03:47:43  Hinge 180° to 0°, closing on the inner screen: PLAYED
+03:47:43  Closing planned: build-up 12000ms, finale 2600ms, still learning your switch timing
+03:47:44  WARNING: Android delivered no animation frames in 250ms
+03:47:44  Scatto: close felt at the switch
+03:47:44  Overlay check: attached yes, window visible, size 2208x1756, drew 2 of 0 frames
+03:47:44  One UI switched to the cover
+03:47:44  Cover arrival (fanale_reverse) from the left edge, 1080x2092, over the lock screen
+03:47:44  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2
+03:47:45  Cover held 558ms to light, arrival starts at the left edge, 1080x2092
+03:47:45  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2092 at 0,0, shown true, attached true, display 0 state 2</string>
+    <int name="closings" value="2" />
+    <long name="last_played_at" value="1798861663272" />
+    <long name="service_started_at" value="1798861611757" />
+</map>
