@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="main_long" value="2208" />
+    <boolean name="auto_start" value="true" />
+    <long name="openings_since" value="1798861898382" />
+    <long name="switch_closing_ms" value="968" />
+    <string name="opening_effect">FANALE_REVERSE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <int name="closings_dark" value="1" />
+    <int name="run_fps" value="3" />
+    <string name="closing_effect">FANALE_REVERSE</string>
+    <long name="switch_opening_ms" value="293" />
+    <string name="close_switch_ms_v2">884</string>
+    <int name="run_dropped" value="2" />
+    <long name="closings_since" value="1798861891076" />
+    <int name="run_effect_ms" value="730" />
+    <float name="switch_opening_deg" value="180.0" />
+    <int name="run_completed" value="99" />
+    <int name="openings_locked" value="1" />
+    <int name="openings" value="1" />
+    <int name="run_frames" value="3" />
+    <string name="style">FANALE_REVERSE</string>
+    <int name="returns" value="1" />
+    <string name="event_log">03:51:28  Overlay check: attached yes, window visible, size 2208x1756, drew 3 of 3 frames&#10;03:51:28  One UI switched to the cover&#10;03:51:29  Cover arrival (fanale_reverse) from the left edge, 1080x2092, over the lock screen&#10;03:51:29  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2&#10;03:51:30  Cover held 1809ms to light, arrival starts at the left edge, 1080x2092&#10;03:51:31  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2092 at 0,0, shown true, attached true, display 0 state 2&#10;03:51:31  Cover arrival done, 3fps, 45 dropped&#10;03:51:33  Screen off (still listening for the hinge)&#10;03:51:38  Hinge 0° to 180°, opening on the cover: ARMED, reveal to follow&#10;03:51:38  One UI switched to the inner screen, already covered&#10;03:51:38  Concentrato: opened in 207ms, detail 31%&#10;03:51:38  Revealing over the lock screen (display state 2)&#10;03:51:38  First reveal frame 129ms after the switch&#10;03:51:38  Screen on&#10;03:51:43  Main screen lit after 0ms, reveal starts at 5126ms&#10;03:51:44  Reveal done: drew 7 of 4 frames, 3fps, 62 dropped</string>
+    <int name="closings" value="1" />
+    <long name="last_played_at" value="1798861898413" />
+    <long name="service_started_at" value="1798861872774" />
+</map>

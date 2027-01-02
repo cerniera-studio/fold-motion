@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="main_long" value="2208" />
+    <boolean name="auto_start" value="true" />
+    <long name="openings_since" value="1798861814628" />
+    <long name="switch_closing_ms" value="1019" />
+    <string name="opening_effect">TRAVASO</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <int name="closings_dark" value="1" />
+    <int name="run_fps" value="3" />
+    <string name="closing_effect">TRAVASO</string>
+    <long name="switch_opening_ms" value="369" />
+    <string name="close_switch_ms_v2">993</string>
+    <int name="run_dropped" value="1" />
+    <long name="closings_since" value="1798861804105" />
+    <int name="run_effect_ms" value="5360" />
+    <float name="switch_opening_deg" value="90.0" />
+    <int name="run_completed" value="18" />
+    <int name="openings_locked" value="1" />
+    <int name="openings" value="1" />
+    <int name="run_frames" value="3" />
+    <string name="style">TRAVASO</string>
+    <int name="returns" value="1" />
+    <string name="event_log">03:50:01  Overlay check: attached yes, window visible, size 2208x1756, drew 3 of 3 frames&#10;03:50:01  One UI switched to the cover&#10;03:50:01  Cover arrival (travaso) from the left edge, 1080x2092, over the lock screen&#10;03:50:01  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2&#10;03:50:02  Cover held 718ms to light, arrival starts at the left edge, 1080x2092&#10;03:50:03  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2092 at 0,0, shown true, attached true, display 0 state 2&#10;03:50:06  Cover arrival done, 3fps, 624 dropped&#10;03:50:10  Screen off (still listening for the hinge)&#10;03:50:11  Screen on&#10;03:50:14  Hinge 0° to 90°, opening on the cover: ARMED, reveal to follow&#10;03:50:14  One UI switched to the inner screen, already covered&#10;03:50:14  Concentrato: opened in 352ms, detail 69%&#10;03:50:14  Revealing over the lock screen (display state 2)&#10;03:50:15  Hinge 90° to 180°, opening, main screen already showing&#10;03:50:18  Main screen lit after 0ms, reveal starts at 3647ms&#10;03:50:24  Reveal done: drew 18 of 15 frames, 2fps, 177 dropped</string>
+    <int name="closings" value="1" />
+    <long name="last_played_at" value="1798861814640" />
+    <long name="service_started_at" value="1798861788190" />
+</map>

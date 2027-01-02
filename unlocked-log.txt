@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">545</string>
+    <int name="main_long" value="2208" />
+    <long name="closings_since" value="1798862110901" />
+    <float name="switch_opening_deg" value="180.0" />
+    <int name="openings" value="1" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="1" />
+    <long name="openings_since" value="1798862116150" />
+    <long name="switch_closing_ms" value="660" />
+    <string name="opening_effect">FANALE_REVERSE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE_REVERSE</string>
+    <int name="returns" value="1" />
+    <string name="event_log">03:55:09  WARNING: Android delivered no animation frames in 250ms&#10;03:55:09  Scatto: close felt at the switch&#10;03:55:09  Overlay check: attached yes, window visible, size 2208x1756, drew 2 of 0 frames&#10;03:55:09  One UI switched to the cover&#10;03:55:09  Cover arrival (fanale_reverse) from the left edge, 1080x2092, over the lock screen&#10;03:55:09  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2&#10;03:55:10  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2092 at 0,0, shown true, attached true, display 0 state 2&#10;03:55:10  Cover held 866ms to light, arrival starts at the left edge, 1080x2092&#10;03:55:12  Cover arrival done, 1fps, 2 dropped&#10;03:55:15  Hinge 0° to 180°, opening on the cover: ARMED, reveal to follow&#10;03:55:16  One UI switched to the inner screen, already covered&#10;03:55:16  Concentrato: opened in 57ms, detail 25%&#10;03:55:16  Revealing above, already unlocked (display state 1)&#10;03:55:16  First reveal frame 158ms after the switch&#10;03:55:17  Main screen lit after 0ms, reveal starts at 905ms&#10;03:55:18  Reveal done: drew 7 of 4 frames, 2fps, 27 dropped</string>
+    <int name="closings" value="1" />
+    <long name="last_played_at" value="1798862116158" />
+    <string name="closing_effect">FANALE_REVERSE</string>
+    <long name="service_started_at" value="1798862094921" />
+    <long name="switch_opening_ms" value="151" />
+</map>

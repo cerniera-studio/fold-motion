@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">673</string>
+    <int name="main_long" value="2208" />
+    <long name="closings_since" value="1798861721540" />
+    <float name="switch_opening_deg" value="90.0" />
+    <int name="openings_locked" value="1" />
+    <int name="openings" value="1" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="1" />
+    <long name="openings_since" value="1798861732282" />
+    <long name="switch_closing_ms" value="767" />
+    <string name="opening_effect">CIRCUITO</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">CIRCUITO</string>
+    <int name="returns" value="1" />
+    <string name="event_log">03:48:39  Overlay check: attached yes, window visible, size 2208x1756, drew 2 of 0 frames&#10;03:48:39  One UI switched to the cover&#10;03:48:39  Cover arrival (circuito) from the left edge, 1080x2092, over the lock screen&#10;03:48:39  Window at the cover pour: alpha 1.00 touch-through, above the lock, view 1x1 at 0,0, shown true, attached true, display 0 state 2&#10;03:48:39  Window during the hold: alpha 1.00 touch-through, above the lock, view 1080x2092 at 0,0, shown true, attached true, display 0 state 2&#10;03:48:40  Cover held 761ms to light, arrival starts at the left edge, 1080x2092&#10;03:48:45  Cover arrival done, 3fps, 147 dropped&#10;03:48:49  Screen off (still listening for the hinge)&#10;03:48:50  Screen on&#10;03:48:52  Hinge 0° to 90°, opening on the cover: ARMED, reveal to follow&#10;03:48:52  One UI switched to the inner screen, already covered&#10;03:48:52  Concentrato: opened in 107ms, detail 25%&#10;03:48:52  Revealing over the lock screen (display state 2)&#10;03:48:52  Hinge 90° to 180°, opening, main screen already showing&#10;03:48:54  Main screen lit after 0ms, reveal starts at 1939ms&#10;03:49:00  Reveal done: drew 15 of 13 frames, 2fps, 17 dropped</string>
+    <int name="closings" value="1" />
+    <long name="last_played_at" value="1798861732286" />
+    <string name="closing_effect">CIRCUITO</string>
+    <long name="service_started_at" value="1798861701757" />
+    <long name="switch_opening_ms" value="114" />
+</map>
