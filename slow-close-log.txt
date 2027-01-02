@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="close_switch_ms_v2">2561</string>
+    <int name="main_long" value="2208" />
+    <int name="run_dropped" value="141" />
+    <long name="closings_since" value="1798861709409" />
+    <int name="run_effect_ms" value="2605" />
+    <int name="run_completed" value="98" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="1" />
+    <int name="run_frames" value="8" />
+    <long name="switch_closing_ms" value="290" />
+    <string name="opening_effect">FANALE</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">FANALE</string>
+    <string name="event_log">03:48:18  Fold started (posture), an effect is already running&#10;03:48:18  WARNING: Android delivered no animation frames in 250ms&#10;03:48:18  Slower close than usual: waiting for the hinge (90°)&#10;03:48:18  Window as the wait begins: alpha 1.00 opaque, view 2208x1756 at 0,0, shown true, attached true, display 0 state 2&#10;03:48:22  Flex Mode 4334ms in, still moving but not shut (turned 15.8° in 450ms): screen given back&#10;03:48:23  Hinge 90° to 180°, opening, main screen already showing&#10;03:48:25  Hinge 180° to 90°, closing on the inner screen: PLAYED&#10;03:48:25  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;03:48:25  Fold started (posture), an effect is already running&#10;03:48:26  Slower close than usual: waiting for the hinge (90°)&#10;03:48:26  Window as the wait begins: alpha 1.00 opaque, view 2208x1756 at 0,0, shown true, attached true, display 0 state 2&#10;03:48:28  Hinge 90° to 0°, still closing, effect already playing&#10;03:48:28  Hinge reported closed 2475ms in, after a slow close: finale now&#10;03:48:28  Overlay check: attached yes, window visible, size 2208x1756, drew 8 of 8 frames&#10;03:48:28  One UI switched to the cover&#10;03:48:28  Cover locked, and drawing over it isn't allowed: no arrival</string>
+    <int name="closings" value="1" />
+    <long name="last_played_at" value="1798861705802" />
+    <int name="run_fps" value="3" />
+    <string name="closing_effect">FANALE</string>
+    <long name="service_started_at" value="1798861685790" />
+</map>

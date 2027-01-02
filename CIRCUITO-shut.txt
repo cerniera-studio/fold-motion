@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="main_long" value="2208" />
+    <long name="closings_since" value="1798861618417" />
+    <boolean name="auto_start" value="true" />
+    <int name="closings_locked" value="1" />
+    <long name="switch_closing_ms" value="492" />
+    <string name="opening_effect">CIRCUITO</string>
+    <float name="switch_closing_deg" value="0.0" />
+    <string name="style">CIRCUITO</string>
+    <string name="event_log">03:46:40  Service started (hinge sensors: wake-up yes, plain no)&#10;03:46:51  Hinge 180° to 90°, closing on the inner screen: PLAYED&#10;03:46:51  Closing planned: build-up 600ms, finale 130ms, still learning your switch timing&#10;03:46:51  Fold started (posture), an effect is already running&#10;03:46:52  Slower close than usual: waiting for the hinge (90°)&#10;03:46:52  Window as the wait begins: alpha 1.00 opaque, view 2208x1756 at 0,0, shown true, attached true, display 0 state 2&#10;03:46:52  Flex Mode 1000ms in, the phone has stopped half-folded (turned 0.0° in 450ms): screen given back&#10;03:46:55  Hinge 90° to 100°, opening, main screen already showing&#10;03:46:55  Hinge 100° to 85°, hinge bounced while opening: ignored&#10;03:46:56  Hinge 85° to 95°, opening, main screen already showing&#10;03:46:56  Hinge 95° to 0°, hinge bounced while opening: ignored&#10;03:46:57  One UI switched to the cover&#10;03:46:57  Cover locked, and drawing over it isn't allowed: no arrival</string>
+    <int name="closings" value="1" />
+    <long name="last_played_at" value="1798861611865" />
+    <string name="closing_effect">CIRCUITO</string>
+    <long name="service_started_at" value="1798861600393" />
+</map>
